@@ -20,6 +20,21 @@
     .duel-view { display: none; }
     .duel-view.show { display: block; }
 
+    /* Чат (скрытый) */
+    .chat-panel { display: none; background: #121825; border-radius: 20px; padding: 8px 12px; margin-bottom: 16px; border: 1px solid #2d3548; height: 150px; flex-direction: column; }
+    .chat-panel.show { display: flex; }
+    .chat-messages { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3d4a62 #1a212f; font-size: 14px; color: #cfdbf5; line-height: 1.4; padding-right: 4px; }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: #3d4a62; border-radius: 8px; }
+    .chat-message { display: flex; gap: 6px; padding: 2px 0; word-break: break-word; }
+    .chat-user { font-weight: 600; white-space: nowrap; }
+    .chat-text { color: #b9c8e6; }
+    .input-row { display: flex; gap: 8px; margin-top: 8px; }
+    .input-row input { flex: 1; background: #0d121e; border: 1px solid #334059; border-radius: 30px; padding: 10px 16px; font-size: 14px; color: #eef4ff; outline: none; min-width: 0; }
+    .input-row input:focus { border-color: #5f7fff; background: #0a0f18; }
+    .input-row button { background: #3c4c6e; border: none; border-radius: 30px; color: white; font-weight: 600; padding: 0 20px; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 #1a2233; }
+    .input-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a2233; }
+
     .duel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .duel-score-badge { background: #2c3f66; color: #c9dcff; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 14px; }
     .duel-round-info { color: #a0b3d9; font-size: 14px; font-weight: 600; }
@@ -50,21 +65,6 @@
     .display-container { background: #0f131f; border-radius: 28px; padding: 24px 20px; margin-bottom: 16px; border: 1px solid #303a4e; box-shadow: inset 0 4px 10px #00000066, 0 1px 0 #3a4560; position: relative; }
     .expression { color: #b7c9e8; font-size: 20px; min-height: 30px; text-align: right; word-break: break-all; opacity: 0.9; font-weight: 400; letter-spacing: 0.5px; }
     .result { color: #f0f4ff; font-size: 48px; font-weight: 700; text-align: right; line-height: 1.2; word-break: break-all; min-height: 65px; margin-top: 6px; text-shadow: 0 2px 10px #5f7fff33; }
-    
-    .chat-area { background: #121825; border-radius: 24px; padding: 8px 12px; margin-bottom: 16px; border: 1px solid #2d3548; height: 110px; display: flex; flex-direction: column; }
-    .chat-header { display: flex; justify-content: space-between; font-size: 12px; color: #7f8fb0; padding: 2px 4px 6px; border-bottom: 1px solid #273044; margin-bottom: 4px; }
-    .chat-messages { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3d4a62 #1a212f; font-size: 14px; color: #cfdbf5; line-height: 1.4; padding-right: 4px; }
-    .chat-messages::-webkit-scrollbar { width: 4px; }
-    .chat-messages::-webkit-scrollbar-thumb { background: #3d4a62; border-radius: 8px; }
-    .chat-message { display: flex; gap: 6px; padding: 2px 0; word-break: break-word; }
-    .chat-user { font-weight: 600; white-space: nowrap; }
-    .chat-text { color: #b9c8e6; }
-    
-    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .input-row input { flex: 1; background: #0d121e; border: 1px solid #334059; border-radius: 30px; padding: 14px 18px; font-size: 16px; color: #eef4ff; outline: none; min-width: 0; transition: 0.15s; user-select: text; -webkit-user-select: text; }
-    .input-row input:focus { border-color: #5f7fff; background: #0a0f18; }
-    .input-row button { background: #3c4c6e; border: none; border-radius: 30px; color: white; font-weight: 600; padding: 0 24px; font-size: 16px; cursor: pointer; transition: 0.1s; box-shadow: 0 4px 0 #1a2233; letter-spacing: 0.3px; }
-    .input-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a2233; }
     
     .calculator-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .calc-btn { background: #252e41; border: none; border-radius: 24px; padding: 16px 0; font-size: 24px; font-weight: 600; color: #e9f0ff; cursor: pointer; box-shadow: 0 5px 0 #111722; transition: 0.06s linear; display: flex; align-items: center; justify-content: center; user-select: none; border: 1px solid #334059; }
@@ -97,6 +97,7 @@
     .fx-toggle { background: #1f2a3e; border: 1px solid #2c3e5c; color: #88b4ff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
     .fx-toggle.active { background: #2c3f66; color: white; }
     .fx-toggle.duel { background: #6c5ce7; border-color: #6c5ce7; color: white; margin-left: 8px; }
+    .fx-toggle.chat { background: #2e5a3e; border-color: #2e5a3e; color: #a0ffb0; margin-left: 8px; }
     .scientific-row { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
     .scientific-row.show { display: grid; }
   </style>
@@ -147,22 +148,19 @@
       <div class="result" id="result">0</div>
     </div>
 
-    <div class="chat-area">
-      <div class="chat-header">
-        <span>💬 Общий чат</span>
-        <span>все пишут сюда</span>
-      </div>
+    <!-- Чат (скрытый) -->
+    <div class="chat-panel" id="chatPanel">
       <div class="chat-messages" id="chatMessages"></div>
-    </div>
-
-    <div class="input-row">
-      <input type="text" id="chatInput" placeholder="Напиши что-нибудь..." autocomplete="off" maxlength="100">
-      <button id="sendBtn">➤</button>
+      <div class="input-row">
+        <input type="text" id="chatInput" placeholder="Сообщение..." autocomplete="off" maxlength="100">
+        <button id="sendBtn">➤</button>
+      </div>
     </div>
 
     <div style="text-align:center;">
-      <button class="fx-toggle" id="fxToggle">🔬 Научный режим</button>
+      <button class="fx-toggle" id="fxToggle">🔬 Научный</button>
       <button class="fx-toggle duel" id="startDuelBtn">⚔️ Дуэль</button>
+      <button class="fx-toggle chat" id="chatToggleBtn">💬 Чат</button>
     </div>
 
     <div class="scientific-row" id="scientificRow">
@@ -246,9 +244,11 @@
   const duelView = document.getElementById('duelView');
   const expressionEl = document.getElementById('expression');
   const resultEl = document.getElementById('result');
+  const chatPanel = document.getElementById('chatPanel');
   const chatMessagesEl = document.getElementById('chatMessages');
   const chatInput = document.getElementById('chatInput');
   const sendBtn = document.getElementById('sendBtn');
+  const chatToggleBtn = document.getElementById('chatToggleBtn');
   const onlineCountBtn = document.getElementById('onlineCountBtn');
   const onlineNumEl = document.getElementById('onlineNum');
   const onlineListEl = document.getElementById('onlineList');
@@ -399,6 +399,17 @@
     } catch { return 'Ошибка'; }
   }
 
+  // Вспомогательная: заканчивается ли выражение на незавершенный оператор/скобку
+  function endsWithIncomplete(expr) {
+    if (!expr) return true;
+    const last = expr.slice(-1);
+    const incomplete = ['+', '-', '*', '/', '×', '÷', '−', '^', '('];
+    if (incomplete.includes(last)) return true;
+    // заканчивается на функцию типа sin(
+    if (/(sin|cos|log|√)\($/.test(expr)) return true;
+    return false;
+  }
+
   function handleCalcKey(key) {
     let expr = currentExpression;
     let res = currentResult;
@@ -413,14 +424,19 @@
 
     if (key === '←') {
       expr = expr.slice(0, -1);
-      const newRes = expr ? safeEval(expr) : '0';
+      const newRes = endsWithIncomplete(expr) ? currentResult : (expr ? safeEval(expr) : '0');
       const isErr = newRes === 'Ошибка';
       updateCalculator(expr, newRes, isErr, false);
       return;
     }
 
     if (key === '=') {
-      const finalRes = safeEval(expr);
+      // Принудительно закрываем скобки, если не хватает
+      let open = 0;
+      for (let ch of expr) { if (ch === '(') open++; if (ch === ')') open--; }
+      let toEval = expr;
+      while (open > 0) { toEval += ')'; open--; }
+      const finalRes = safeEval(toEval);
       const isErr = finalRes === 'Ошибка';
       updateCalculator(expr, finalRes, isErr, true);
       return;
@@ -442,7 +458,8 @@
       expr += key;
     }
 
-    const newRes = ops.includes(expr.slice(-1)) ? res : safeEval(expr);
+    // НЕ пересчитываем, если выражение не завершено
+    const newRes = endsWithIncomplete(expr) ? res : safeEval(expr);
     const isErr = newRes === 'Ошибка';
     updateCalculator(expr, newRes, isErr, false);
   }
@@ -459,7 +476,15 @@
     fxToggle.classList.toggle('active');
   });
 
-  // ===== ЧАТ =====
+  // ===== ЧАТ (скрытый) =====
+  chatToggleBtn.addEventListener('click', () => {
+    chatPanel.classList.toggle('show');
+    chatToggleBtn.classList.toggle('active');
+    if (chatPanel.classList.contains('show')) {
+      chatInput.focus();
+    }
+  });
+
   const chatRef = ref(db, 'chat');
 
   onValue(chatRef, (snap) => {
@@ -661,10 +686,14 @@
   let duelState = null;
   let joinedDuel = false;
   let isDuelView = false;
+  let duelCooldown = false;
 
   startDuelBtn.addEventListener('click', async () => {
     if (!myNick) { alert('Сначала введи ник'); return; }
-    
+    if (duelCooldown) return;
+    duelCooldown = true;
+    setTimeout(() => { duelCooldown = false; }, 2000);
+
     const snap = await get(duelRef);
     const current = snap.val();
     if (current && current.phase && current.phase !== 'idle') {
@@ -732,9 +761,7 @@
     }
 
     if (data.phase === 'lobby') {
-      if (!joinedDuel && myNick) {
-        joinDuel();
-      }
+      if (!joinedDuel && myNick) joinDuel();
       if (joinedDuel) {
         switchToDuel();
         renderLobby();
