@@ -12,13 +12,12 @@
     .status { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 12px; color: #a0b3d9; font-size: 14px; font-weight: 500; letter-spacing: 0.3px; }
     .status span { background: #2c3549; padding: 6px 14px; border-radius: 40px; box-shadow: inset 0 1px 3px #00000033; cursor: pointer; transition: 0.2s; }
     .status span:active { transform: scale(0.95); }
-    .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .status .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .status .leaderboard-badge { background: #2c3549; color: #ffe66d; padding: 6px 14px; border-radius: 40px; cursor: pointer; font-weight: 600; }
     
-    /* Обычный режим */
     .main-view { transition: opacity 0.3s; }
     .main-view.hidden { display: none; }
 
-    /* Дуэль режим */
     .duel-view { display: none; }
     .duel-view.show { display: block; }
 
@@ -41,10 +40,10 @@
     .lobby-players { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
     .lobby-player-tag { background: #2c3549; padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 600; }
 
-    /* Таблица лидеров */
-    .leaderboard { background: #121825; border-radius: 20px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid #2d3548; }
-    .leaderboard-title { color: #ffe66d; font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-    .leaderboard-list { display: flex; flex-direction: column; gap: 4px; max-height: 100px; overflow-y: auto; }
+    .leaderboard-panel { display: none; background: #121825; border-radius: 20px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid #2d3548; }
+    .leaderboard-panel.show { display: block; }
+    .leaderboard-title { color: #ffe66d; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .leaderboard-list { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; }
     .leaderboard-item { display: flex; justify-content: space-between; font-size: 14px; color: #cfdbf5; padding: 4px 0; }
     .leaderboard-rank { color: #a0b3d9; font-weight: 600; margin-right: 8px; }
     .leaderboard-wins { color: #ffe66d; font-weight: 700; }
@@ -98,6 +97,7 @@
     
     .fx-toggle { background: #1f2a3e; border: 1px solid #2c3e5c; color: #88b4ff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
     .fx-toggle.active { background: #2c3f66; color: white; }
+    .fx-toggle.duel { background: #6c5ce7; border-color: #6c5ce7; color: white; margin-left: 8px; }
     .scientific-row { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
     .scientific-row.show { display: grid; }
   </style>
@@ -131,27 +131,21 @@
 <div class="app">
   <div class="status">
     <span id="myProfileBtn">🧮 Калькулятор</span>
+    <span class="leaderboard-badge" id="leaderboardBtn">🏆</span>
     <span class="online-badge" id="onlineCountBtn">👥 <span id="onlineNum">1</span></span>
   </div>
 
   <div class="online-list" id="onlineList"></div>
+  <div class="leaderboard-panel" id="leaderboardPanel">
+    <div class="leaderboard-title">🏆 Таблица лидеров</div>
+    <div class="leaderboard-list" id="leaderboardList"></div>
+  </div>
 
   <!-- Обычный режим -->
   <div class="main-view" id="mainView">
     <div class="display-container">
       <div class="expression" id="expression">0</div>
       <div class="result" id="result">0</div>
-    </div>
-
-    <div style="text-align:center; margin-bottom:12px;">
-      <button class="fx-toggle" id="startDuelBtn" style="background:#6c5ce7; color:white; border-color:#6c5ce7;">⚔️ Начать дуэль</button>
-    </div>
-
-    <div class="leaderboard" id="leaderboard">
-      <div class="leaderboard-title">🏆 Таблица лидеров дуэлей</div>
-      <div class="leaderboard-list" id="leaderboardList">
-        <div style="color:#7f8fb0;font-size:13px;">Пока никто не выигрывал</div>
-      </div>
     </div>
 
     <div class="chat-area">
@@ -169,6 +163,7 @@
 
     <div style="text-align:center;">
       <button class="fx-toggle" id="fxToggle">🔬 Научный режим</button>
+      <button class="fx-toggle duel" id="startDuelBtn">⚔️ Дуэль</button>
     </div>
 
     <div class="scientific-row" id="scientificRow">
@@ -261,10 +256,12 @@
   const onlineNumEl = document.getElementById('onlineNum');
   const onlineListEl = document.getElementById('onlineList');
   const myProfileBtn = document.getElementById('myProfileBtn');
+  const leaderboardBtn = document.getElementById('leaderboardBtn');
+  const leaderboardPanel = document.getElementById('leaderboardPanel');
+  const leaderboardList = document.getElementById('leaderboardList');
   const fxToggle = document.getElementById('fxToggle');
   const scientificRow = document.getElementById('scientificRow');
   const startDuelBtn = document.getElementById('startDuelBtn');
-  const leaderboardList = document.getElementById('leaderboardList');
   
   const duelRoundEl = document.getElementById('duelRound');
   const duelMyScoreEl = document.getElementById('duelMyScore');
@@ -344,601 +341,4 @@
 
   function updateMyProfileUI() {
     if (myNick && myColor) {
-      myProfileBtn.textContent = '👤 ' + myNick;
-      myProfileBtn.style.color = myColor;
-      myProfileBtn.style.fontWeight = '700';
-    }
-  }
-  updateMyProfileUI();
-
-  // ===== КАЛЬКУЛЯТОР =====
-  let currentExpression = '';
-  let currentResult = '0';
-  let isError = false;
-  let justCalculated = false;
-
-  const calcRef = ref(db, 'calculator');
-
-  onValue(calcRef, (snap) => {
-    const data = snap.val() || { expression: '', result: '0' };
-    currentExpression = data.expression || '';
-    currentResult = data.result || '0';
-    isError = data.isError || false;
-    justCalculated = data.justCalculated || false;
-    expressionEl.textContent = currentExpression || '0';
-    resultEl.textContent = currentResult;
-  });
-
-  function updateCalculator(expr, res, err = false, justCalc = false) {
-    currentExpression = expr;
-    currentResult = res;
-    isError = err;
-    justCalculated = justCalc;
-    set(calcRef, { expression: expr, result: res, isError: err, justCalculated: justCalc });
-  }
-
-  // УЛУЧШЕННЫЙ safeEval для научного режима
-  function safeEval(expr) {
-    if (!expr) return '0';
-    
-    // Проверка скобок
-    let open = 0;
-    for (let ch of expr) {
-      if (ch === '(') open++;
-      if (ch === ')') open--;
-      if (open < 0) return 'Ошибка';
-    }
-    if (open !== 0) return 'Ошибка';
-
-    let clean = expr
-      .replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/−/g, '-')
-      .replace(/π/g, '(' + Math.PI + ')')
-      .replace(/(?<![a-zA-Z])e(?![a-zA-Z])/g, '(' + Math.E + ')')
-      .replace(/√\(/g, 'Math.sqrt(')
-      .replace(/sin\(/g, 'Math.sin(')
-      .replace(/cos\(/g, 'Math.cos(')
-      .replace(/log\(/g, 'Math.log10(')
-      .replace(/\^/g, '**');
-
-    try {
-      const r = Function('"use strict"; return (' + clean + ')')();
-      if (typeof r !== 'number' || !isFinite(r)) return 'Ошибка';
-      return String(parseFloat(r.toFixed(10)));
-    } catch { 
-      return 'Ошибка'; 
-    }
-  }
-
-  function handleCalcKey(key) {
-    let expr = currentExpression;
-    let res = currentResult;
-
-    if (key === 'C' || key === 'CE') { updateCalculator('', '0', false, false); return; }
-    
-    if (isError && /[\d.]/.test(key)) { expr = ''; res = '0'; isError = false; justCalculated = false; }
-    else if (isError) { expr = ''; res = '0'; isError = false; justCalculated = false; }
-
-    if (justCalculated && /[\d.]/.test(key)) { expr = ''; res = '0'; justCalculated = false; }
-    else if (justCalculated && ['+', '-', '*', '/', '×', '÷', '−'].includes(key)) { expr = currentResult; justCalculated = false; }
-
-    if (key === '←') {
-      expr = expr.slice(0, -1);
-      const newRes = expr ? safeEval(expr) : '0';
-      const isErr = newRes === 'Ошибка';
-      updateCalculator(expr, newRes, isErr, false);
-      return;
-    }
-
-    if (key === '=') {
-      const finalRes = safeEval(expr);
-      const isErr = finalRes === 'Ошибка';
-      updateCalculator(expr, finalRes, isErr, true);
-      return;
-    }
-
-    if (expr.length > 40) return;
-
-    const ops = ['+', '-', '*', '/', '×', '÷', '−'];
-
-    if (ops.includes(key) && ops.includes(expr.slice(-1))) expr = expr.slice(0, -1) + key;
-    else if (key === '.') {
-      const parts = expr.split(/[\+\-\*\/×÷−]/);
-      const lastPart = parts[parts.length - 1];
-      if (lastPart.includes('.')) return;
-      if (!lastPart) expr += '0.';
-      else expr += '.';
-    } else {
-      if (!expr && ['+', '*', '/', '×', '÷'].includes(key)) return;
-      expr += key;
-    }
-
-    const newRes = ops.includes(expr.slice(-1)) ? res : safeEval(expr);
-    const isErr = newRes === 'Ошибка';
-    updateCalculator(expr, newRes, isErr, false);
-  }
-
-  document.querySelectorAll('.calc-btn').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.preventDefault();
-      handleCalcKey(btn.getAttribute('data-key'));
-    });
-  });
-
-  fxToggle.addEventListener('click', () => {
-    scientificRow.classList.toggle('show');
-    fxToggle.classList.toggle('active');
-  });
-
-  // ===== ЧАТ =====
-  const chatRef = ref(db, 'chat');
-
-  onValue(chatRef, (snap) => {
-    const data = snap.val() || {};
-    const msgs = Object.values(data).sort((a, b) => a.ts - b.ts);
-    chatMessagesEl.innerHTML = '';
-    msgs.slice(-50).forEach(m => {
-      const div = document.createElement('div');
-      div.className = 'chat-message';
-      const userSpan = document.createElement('span');
-      userSpan.className = 'chat-user';
-      userSpan.textContent = m.user + ':';
-      userSpan.style.color = m.color || '#5fa9ff';
-      const textSpan = document.createElement('span');
-      textSpan.className = 'chat-text';
-      textSpan.textContent = ' ' + m.text;
-      div.appendChild(userSpan);
-      div.appendChild(textSpan);
-      chatMessagesEl.appendChild(div);
-    });
-    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-  });
-
-  function sendMessage() {
-    const text = chatInput.value.trim();
-    if (!text) return;
-    if (!myNick) { alert('Сначала введи ник'); return; }
-    push(chatRef, { user: myNick, color: myColor, text: text, ts: Date.now() });
-    chatInput.value = '';
-  }
-
-  sendBtn.addEventListener('click', sendMessage);
-  chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
-
-  // ===== ОНЛАЙН =====
-  let onlineRef = null;
-  let heartbeatInterval = null;
-
-  function setupOnline() {
-    if (!myNick || !myId) return;
-    if (heartbeatInterval) clearInterval(heartbeatInterval);
-    if (onlineRef) remove(onlineRef);
-    onlineRef = ref(db, 'online/' + myId);
-    const myData = { nick: myNick, color: myColor || '#5fa9ff', ts: Date.now() };
-    set(onlineRef, myData);
-    onDisconnect(onlineRef).remove();
-    heartbeatInterval = setInterval(() => {
-      if (onlineRef) set(onlineRef, { nick: myNick, color: myColor || '#5fa9ff', ts: Date.now() });
-    }, 5000);
-  }
-
-  if (myNick) setupOnline();
-
-  onValue(ref(db, 'online'), (snap) => {
-    const data = snap.val() || {};
-    const now = Date.now();
-    const activeUsers = Object.values(data).filter(u => u && (now - u.ts) < 15000).sort((a, b) => (a.nick || '').localeCompare(b.nick || ''));
-    onlineNumEl.textContent = activeUsers.length;
-    onlineListEl.innerHTML = '';
-    if (activeUsers.length === 0) {
-      onlineListEl.innerHTML = '<div style="color:#7f8fb0;font-size:13px;padding:4px;">Пока никого</div>';
-    } else {
-      activeUsers.forEach(u => {
-        const item = document.createElement('div');
-        item.className = 'online-list-item';
-        const dot = document.createElement('div');
-        dot.className = 'online-dot';
-        dot.style.background = u.color || '#7fe0a0';
-        const name = document.createElement('span');
-        name.textContent = u.nick || 'Гость';
-        name.style.color = u.color || '#cfdbf5';
-        name.style.fontWeight = '600';
-        item.appendChild(dot);
-        item.appendChild(name);
-        onlineListEl.appendChild(item);
-      });
-    }
-  });
-
-  onlineCountBtn.addEventListener('click', (e) => { e.stopPropagation(); onlineListEl.classList.toggle('show'); });
-  document.addEventListener('click', () => onlineListEl.classList.remove('show'));
-  onlineListEl.addEventListener('click', (e) => e.stopPropagation());
-  
-  myProfileBtn.addEventListener('click', () => {
-    if (myNick === 'админ228') {
-      adminModal.classList.remove('hidden');
-      renderAdminList();
-    } else {
-      nickInput.value = myNick || '';
-      nickModal.classList.remove('hidden');
-      nickInput.focus();
-    }
-  });
-
-  // ===== АДМИН-ПАНЕЛЬ =====
-  let selectedUserId = null;
-  
-  function renderAdminList() {
-    adminUserList.innerHTML = '';
-    adminActions.style.display = 'none';
-    adminTargetName.textContent = 'Выбери игрока';
-    
-    onValue(ref(db, 'online'), (snap) => {
-      const data = snap.val() || {};
-      const now = Date.now();
-      const activeUsers = Object.values(data).filter(u => u && (now - u.ts) < 15000);
-      
-      adminUserList.innerHTML = '';
-      if (activeUsers.length === 0) {
-        adminUserList.innerHTML = '<div style="color:#7f8fb0;padding:8px;">Никого нет</div>';
-        return;
-      }
-      
-      activeUsers.forEach(u => {
-        const btn = document.createElement('button');
-        btn.textContent = u.nick;
-        btn.style.background = '#2c3549';
-        btn.style.color = u.color || '#fff';
-        btn.style.marginBottom = '6px';
-        btn.style.boxShadow = '0 3px 0 #1a2233';
-        btn.onclick = () => {
-          selectedUserId = u.nick;
-          adminTargetName.textContent = 'Выбран: ' + u.nick;
-          adminActions.style.display = 'block';
-        };
-        adminUserList.appendChild(btn);
-      });
-    }, { onlyOnce: true });
-  }
-
-  closeAdminBtn.addEventListener('click', () => {
-    adminModal.classList.add('hidden');
-    if (selectedUserId) { /* не сбрасываем мут */ }
-  });
-
-  function setMute(nick, minutes) {
-    if (!nick) return;
-    const until = minutes > 0 ? Date.now() + minutes * 60000 : 0;
-    set(ref(db, 'mutes/' + nick), until > 0 ? until : null);
-    if (minutes > 0) {
-      push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: `🔨 ${nick} получил мут на ${minutes} мин.`, ts: Date.now() });
-    } else {
-      push(ref(db, 'chat'), { user: 'Система', color: '#7fe0a0', text: `✅ ${nick} размучен.`, ts: Date.now() });
-    }
-    adminActions.style.display = 'none';
-    selectedUserId = null;
-    adminTargetName.textContent = 'Выбери игрока';
-  }
-
-  document.getElementById('mute1Btn').onclick = () => setMute(selectedUserId, 1);
-  document.getElementById('mute5Btn').onclick = () => setMute(selectedUserId, 5);
-  document.getElementById('mute10Btn').onclick = () => setMute(selectedUserId, 10);
-  document.getElementById('unmuteBtn').onclick = () => setMute(selectedUserId, 0);
-
-  let myMuteUntil = 0;
-  if (myNick) {
-    onValue(ref(db, 'mutes/' + myNick), (snap) => {
-      myMuteUntil = snap.val() || 0;
-    });
-  }
-
-  function checkMute() {
-    if (myMuteUntil && Date.now() < myMuteUntil) {
-      const left = Math.ceil((myMuteUntil - Date.now()) / 60000);
-      alert(`🚫 Ты в муте ещё ${left} мин.`);
-      return true;
-    }
-    return false;
-  }
-
-  // ===== ТАБЛИЦА ЛИДЕРОВ =====
-  onValue(ref(db, 'leaderboard'), (snap) => {
-    const data = snap.val() || {};
-    const sorted = Object.entries(data).sort((a, b) => (b[1].wins || 0) - (a[1].wins || 0)).slice(0, 5);
-    
-    leaderboardList.innerHTML = '';
-    if (sorted.length === 0) {
-      leaderboardList.innerHTML = '<div style="color:#7f8fb0;font-size:13px;">Пока никто не выигрывал</div>';
-      return;
-    }
-    
-    sorted.forEach(([nick, info], idx) => {
-      const el = document.createElement('div');
-      el.className = 'leaderboard-item';
-      const rank = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + '.';
-      el.innerHTML = `<span><span class="leaderboard-rank">${rank}</span>${nick}</span><span class="leaderboard-wins">${info.wins || 0} 🏆</span>`;
-      leaderboardList.appendChild(el);
-    });
-  });
-
-  // ===== ДУЭЛЬ =====
-  const duelRef = ref(db, 'duel');
-  let duelState = null;
-  let myAnswered = false;
-  let joinedDuel = false;
-  let isDuelView = false;
-
-  startDuelBtn.addEventListener('click', async () => {
-    if (!myNick) { alert('Сначала введи ник'); return; }
-    
-    // Проверяем, не идёт ли уже дуэль
-    const snap = await get(duelRef);
-    const current = snap.val();
-    if (current && current.phase !== 'idle' && current.phase !== 'result') {
-      alert('Дуэль уже идёт, подожди');
-      return;
-    }
-
-    // Генерируем раунды
-    const rounds = [];
-    for (let i = 1; i <= 10; i++) {
-      let a, b, op, answer;
-      if (i <= 3) {
-        a = Math.floor(Math.random() * 10) + 1;
-        b = Math.floor(Math.random() * 10) + 1;
-        op = '+';
-        answer = a + b;
-      } else if (i <= 6) {
-        a = Math.floor(Math.random() * 15) + 5;
-        b = Math.floor(Math.random() * 15) + 5;
-        op = Math.random() > 0.5 ? '+' : '-';
-        answer = op === '+' ? a + b : Math.abs(a - b);
-        if (op === '-' && a < b) [a, b] = [b, a];
-        answer = op === '+' ? a + b : a - b;
-      } else if (i <= 8) {
-        a = Math.floor(Math.random() * 10) + 2;
-        b = Math.floor(Math.random() * 9) + 2;
-        op = '×';
-        answer = a * b;
-      } else {
-        b = Math.floor(Math.random() * 9) + 2;
-        answer = Math.floor(Math.random() * 10) + 2;
-        a = answer * b;
-        op = '÷';
-      }
-      
-      const question = `${a} ${op} ${b}`;
-      const correct = parseFloat(String(answer));
-      const options = new Set([correct]);
-      while (options.size < 4) {
-        const offset = Math.floor(Math.random() * 20) - 10;
-        let wrong = correct + offset;
-        if (wrong === correct || wrong < 0) continue;
-        options.add(parseFloat(wrong.toFixed(2)));
-      }
-      const opts = Array.from(options).sort(() => Math.random() - 0.5);
-      rounds.push({ question, correct, options: opts });
-    }
-
-    set(duelRef, {
-      phase: 'lobby',
-      round: 0,
-      rounds: rounds,
-      startedAt: Date.now(),
-      host: myNick,
-      players: {},
-      answers: {}
-    });
-  });
-
-  // Кнопка "Участвовать" — ее нет, но при клике на дуэль мы автоматически вступаем
-  // Автоматически вступаем в лобби, если дуэль идет
-  onValue(duelRef, (snap) => {
-    const data = snap.val();
-    duelState = data;
-    
-    if (!data || data.phase === 'idle') {
-      switchToMain();
-      return;
-    }
-
-    // Если мы не в игре и не в лобби, но дуэль идёт — предлагаем участвовать
-    if (data.phase === 'lobby') {
-      if (!joinedDuel && myNick) {
-        // Автоматически вступаем
-        joinDuel();
-      }
-      if (joinedDuel) {
-        switchToDuel();
-        renderLobby();
-      }
-    } else if (data.phase === 'playing') {
-      if (joinedDuel) {
-        switchToDuel();
-        renderGame();
-      }
-    } else if (data.phase === 'result') {
-      if (joinedDuel) {
-        switchToDuel();
-        renderResult();
-      }
-    }
-  });
-
-  function joinDuel() {
-    if (!myNick || joinedDuel) return;
-    joinedDuel = true;
-    update(ref(db, 'duel/players/' + myNick), { score: 0 });
-  }
-
-  function switchToDuel() {
-    if (isDuelView) return;
-    isDuelView = true;
-    mainView.classList.add('hidden');
-    duelView.classList.add('show');
-  }
-
-  function switchToMain() {
-    if (!isDuelView) return;
-    isDuelView = false;
-    mainView.classList.remove('hidden');
-    duelView.classList.remove('show');
-    joinedDuel = false;
-    myAnswered = false;
-  }
-
-  function renderLobby() {
-    if (!duelState) return;
-    lobbyScreen.style.display = 'block';
-    gameScreen.style.display = 'none';
-    resultScreen.style.display = 'none';
-    
-    const elapsed = Math.floor((Date.now() - duelState.startedAt) / 1000);
-    const left = Math.max(0, 15 - elapsed);
-    lobbyCountdown.textContent = left;
-    duelRoundEl.textContent = 'Лобби';
-    
-    // Игроки в лобби
-    lobbyPlayers.innerHTML = '';
-    if (duelState.players) {
-      Object.keys(duelState.players).forEach(nick => {
-        const tag = document.createElement('div');
-        tag.className = 'lobby-player-tag';
-        tag.textContent = nick;
-        lobbyPlayers.appendChild(tag);
-      });
-    }
-    
-    // Проверка на старт
-    if (left <= 0) {
-      set(ref(db, 'duel/phase'), 'playing');
-      set(ref(db, 'duel/round'), 0);
-      set(ref(db, 'duel/startedAt'), Date.now());
-    }
-  }
-
-  function renderGame() {
-    if (!duelState || duelState.phase !== 'playing') return;
-    lobbyScreen.style.display = 'none';
-    gameScreen.style.display = 'block';
-    resultScreen.style.display = 'none';
-    
-    const round = duelState.round;
-    const total = duelState.rounds.length;
-    
-    if (round >= total) {
-      // Завершаем дуэль
-      const players = duelState.players || {};
-      let winner = null;
-      let maxScore = -1;
-      Object.entries(players).forEach(([nick, p]) => {
-        if ((p.score || 0) > maxScore) { maxScore = p.score || 0; winner = nick; }
-      });
-      
-      set(ref(db, 'duel/phase'), 'result');
-      set(ref(db, 'duel/winner'), winner);
-      
-      // Начисляем победу
-      if (winner && maxScore > 0) {
-        get(ref(db, 'leaderboard/' + winner)).then(s => {
-          const cur = s.val()?.wins || 0;
-          set(ref(db, 'leaderboard/' + winner), { wins: cur + 1 });
-        });
-      }
-      return;
-    }
-    
-    const currentRound = duelState.rounds[round];
-    duelRoundEl.textContent = `Раунд ${round + 1}/${total}`;
-    
-    // Мой счёт
-    const myScore = duelState.players?.[myNick]?.score || 0;
-    duelMyScoreEl.textContent = `Счёт: ${myScore}`;
-    
-    duelQuestionEl.textContent = currentRound.question + ' = ?';
-    
-    // Таймер раунда (15 секунд)
-    const elapsed = Math.floor((Date.now() - duelState.startedAt) / 1000);
-    const left = Math.max(0, 15 - elapsed);
-    duelTimerEl.textContent = left;
-    
-    if (left <= 0) {
-      // Время вышло, следующий раунд
-      setTimeout(() => {
-        set(ref(db, 'duel/round'), round + 1);
-        set(ref(db, 'duel/startedAt'), Date.now());
-        myAnswered = false;
-      }, 100);
-      return;
-    }
-    
-    // Варианты
-    duelOptionsEl.innerHTML = '';
-    const alreadyAnswered = duelState.answers?.[round]?.[myNick];
-    currentRound.options.forEach((opt) => {
-      const btn = document.createElement('button');
-      btn.className = 'duel-option-big';
-      btn.textContent = opt;
-      btn.disabled = !!alreadyAnswered;
-      
-      if (alreadyAnswered) {
-        if (parseFloat(opt) === parseFloat(currentRound.correct)) btn.classList.add('correct');
-      }
-      
-      btn.onclick = () => {
-        if (alreadyAnswered) return;
-        const isCorrect = parseFloat(opt) === parseFloat(currentRound.correct);
-        if (isCorrect) {
-          btn.classList.add('correct');
-          // Начисляем очко
-          const playersRef = ref(db, 'duel/players/' + myNick);
-          get(playersRef).then(s => {
-            const cur = s.val()?.score || 0;
-            update(playersRef, { score: cur + 1 });
-          });
-          // Отмечаем ответ
-          set(ref(db, `duel/answers/${round}/${myNick}`), true);
-          // Следующий раунд для всех
-          setTimeout(() => {
-            set(ref(db, 'duel/round'), round + 1);
-            set(ref(db, 'duel/startedAt'), Date.now());
-          }, 800);
-        } else {
-          btn.classList.add('wrong');
-        }
-      };
-      duelOptionsEl.appendChild(btn);
-    });
-  }
-
-  function renderResult() {
-    if (!duelState) return;
-    lobbyScreen.style.display = 'none';
-    gameScreen.style.display = 'none';
-    resultScreen.style.display = 'block';
-    
-    const winner = duelState.winner || '—';
-    const myScore = duelState.players?.[myNick]?.score || 0;
-    
-    duelRoundEl.textContent = 'Завершено';
-    resultWinner.textContent = `Победитель: ${winner} 🏆`;
-    resultMyScore.textContent = `Твой счёт: ${myScore}`;
-    
-    // Через 5 секунд сбрасываем дуэль
-    setTimeout(() => {
-      set(ref(db, 'duel'), { phase: 'idle' });
-      switchToMain();
-    }, 5000);
-  }
-
-  // Таймер обновления (каждую секунду)
-  setInterval(() => {
-    if (!duelState || !isDuelView) return;
-    if (duelState.phase === 'lobby') renderLobby();
-    else if (duelState.phase === 'playing') renderGame();
-  }, 1000);
-
-</script>
-</body>
-</html>
+      myProfileBtn.textContent = '👤 ' + 
