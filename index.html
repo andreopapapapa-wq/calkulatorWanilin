@@ -20,7 +20,6 @@
     .duel-view { display: none; }
     .duel-view.show { display: block; }
 
-    /* Чат (скрытый) */
     .chat-panel { display: none; background: #121825; border-radius: 20px; padding: 8px 12px; margin-bottom: 16px; border: 1px solid #2d3548; height: 150px; flex-direction: column; }
     .chat-panel.show { display: flex; }
     .chat-messages { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3d4a62 #1a212f; font-size: 14px; color: #cfdbf5; line-height: 1.4; padding-right: 4px; }
@@ -53,6 +52,9 @@
     .lobby-countdown { color: #ff6b6b; font-size: 48px; font-weight: 800; margin: 20px 0; }
     .lobby-players { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
     .lobby-player-tag { background: #2c3549; padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 600; }
+    .lobby-join-btn { background: #4ecdc4; color: #0b0f1a; border: none; border-radius: 30px; padding: 16px 40px; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 0 #2e8b84; margin: 20px 0; }
+    .lobby-join-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #2e8b84; }
+    .lobby-join-btn:disabled { background: #2c3549; color: #7f8fb0; box-shadow: 0 6px 0 #1a2233; cursor: default; }
 
     .leaderboard-panel { display: none; background: #121825; border-radius: 20px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid #2d3548; }
     .leaderboard-panel.show { display: block; }
@@ -148,7 +150,6 @@
       <div class="result" id="result">0</div>
     </div>
 
-    <!-- Чат (скрытый) -->
     <div class="chat-panel" id="chatPanel">
       <div class="chat-messages" id="chatMessages"></div>
       <div class="input-row">
@@ -214,6 +215,7 @@
     <div id="lobbyScreen" class="lobby-info">
       <h2>⚔️ Дуэль</h2>
       <p>Ждём игроков...</p>
+      <button class="lobby-join-btn" id="joinDuelBtn">Участвовать</button>
       <div class="lobby-countdown" id="lobbyCountdown">15</div>
       <div class="lobby-players" id="lobbyPlayers"></div>
     </div>
@@ -267,6 +269,7 @@
   const resultScreen = document.getElementById('resultScreen');
   const lobbyCountdown = document.getElementById('lobbyCountdown');
   const lobbyPlayers = document.getElementById('lobbyPlayers');
+  const joinDuelBtn = document.getElementById('joinDuelBtn');
   const duelTimerEl = document.getElementById('duelTimer');
   const duelQuestionEl = document.getElementById('duelQuestion');
   const duelOptionsEl = document.getElementById('duelOptions');
@@ -346,7 +349,24 @@
   }
   updateMyProfileUI();
 
-  // ===== КАЛЬКУЛЯТОР (СЧИТАЕТ ТОЛЬКО ПО "=") =====
+  // ===== МУТ =====
+  let myMuteUntil = 0;
+  if (myNick) {
+    onValue(ref(db, 'mutes/' + myNick), (snap) => {
+      myMuteUntil = snap.val() || 0;
+    });
+  }
+
+  function checkMute() {
+    if (myMuteUntil && Date.now() < myMuteUntil) {
+      const left = Math.ceil((myMuteUntil - Date.now()) / 60000);
+      alert(`🚫 Ты в муте ещё ${left} мин.`);
+      return true;
+    }
+    return false;
+  }
+
+  // ===== КАЛЬКУЛЯТОР =====
   let currentExpression = '';
   let currentResult = '0';
   let isError = false;
@@ -374,8 +394,6 @@
 
   function safeEval(expr) {
     if (!expr) return '0';
-    
-    // Подготовка: заменяем символы
     let clean = expr
       .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
       .replace(/π/g, '(' + Math.PI + ')')
@@ -386,12 +404,8 @@
       .replace(/log\(/g, 'Math.log10(')
       .replace(/\^/g, '**');
 
-    // Автоматически закрываем незакрытые скобки
     let open = 0;
-    for (let ch of clean) {
-      if (ch === '(') open++;
-      if (ch === ')') open--;
-    }
+    for (let ch of clean) { if (ch === '(') open++; if (ch === ')') open--; }
     while (open > 0) { clean += ')'; open--; }
 
     try {
@@ -402,6 +416,9 @@
   }
 
   function handleCalcKey(key) {
+    // ПРОВЕРКА МУТА
+    if (checkMute()) return;
+
     let expr = currentExpression;
     let res = currentResult;
 
@@ -415,7 +432,7 @@
 
     if (key === '←') {
       expr = expr.slice(0, -1);
-      updateCalculator(expr, res, false, false); // результат не трогаем
+      updateCalculator(expr, res, false, false);
       return;
     }
 
@@ -442,7 +459,6 @@
       expr += key;
     }
 
-    // НЕ ВЫЧИСЛЯЕМ НА ЛЕТУ! Результат меняется только после "=".
     updateCalculator(expr, res, false, false);
   }
 
@@ -489,6 +505,7 @@
   });
 
   function sendMessage() {
+    if (checkMute()) return;
     const text = chatInput.value.trim();
     if (!text) return;
     if (!myNick) { alert('Сначала введи ник'); return; }
@@ -634,13 +651,6 @@
   document.getElementById('mute10Btn').onclick = () => setMute(selectedUserId, 10);
   document.getElementById('unmuteBtn').onclick = () => setMute(selectedUserId, 0);
 
-  let myMuteUntil = 0;
-  if (myNick) {
-    onValue(ref(db, 'mutes/' + myNick), (snap) => {
-      myMuteUntil = snap.val() || 0;
-    });
-  }
-
   // ===== ТАБЛИЦА ЛИДЕРОВ =====
   onValue(ref(db, 'leaderboard'), (snap) => {
     const data = snap.val() || {};
@@ -668,8 +678,23 @@
   let isDuelView = false;
   let duelCooldown = false;
 
+  // ГЛОБАЛЬНЫЙ ТАЙМЕР ДЛЯ СБРОСА ЗАВИСШИХ ДУЭЛЕЙ
+  setInterval(() => {
+    if (!duelState || !duelState.phase || duelState.phase === 'idle') return;
+    
+    // Если дуэль висит в лобби или результате больше 2 минут — сбрасываем
+    const elapsed = Date.now() - (duelState.startedAt || 0);
+    if ((duelState.phase === 'lobby' || duelState.phase === 'result') && elapsed > 120000) {
+      set(ref(db, 'duel'), { phase: 'idle' });
+      if (myNick === 'админ228') {
+        push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: '⚠️ Дуэль автоматически сброшена (зависла).', ts: Date.now() });
+      }
+    }
+  }, 5000);
+
   startDuelBtn.addEventListener('click', async () => {
     if (!myNick) { alert('Сначала введи ник'); return; }
+    if (checkMute()) return;
     if (duelCooldown) return;
     duelCooldown = true;
     setTimeout(() => { duelCooldown = false; }, 2000);
@@ -677,7 +702,7 @@
     const snap = await get(duelRef);
     const current = snap.val();
     if (current && current.phase && current.phase !== 'idle') {
-      alert('Дуэль уже идёт! Если висит — попроси админа228 сбросить.');
+      alert('Дуэль уже идёт! Если висит — попроси админ228 сбросить.');
       return;
     }
 
@@ -731,6 +756,15 @@
     });
   });
 
+  joinDuelBtn.addEventListener('click', () => {
+    if (!myNick) return;
+    if (checkMute()) return;
+    joinedDuel = true;
+    joinDuelBtn.disabled = true;
+    joinDuelBtn.textContent = 'Вы участвуете';
+    update(ref(db, 'duel/players/' + myNick), { score: 0 });
+  });
+
   onValue(duelRef, (snap) => {
     const data = snap.val();
     duelState = data;
@@ -741,15 +775,15 @@
     }
 
     if (data.phase === 'lobby') {
-      if (!joinedDuel && myNick) joinDuel();
-      if (joinedDuel) {
-        switchToDuel();
-        renderLobby();
-      }
+      switchToDuel();
+      renderLobby();
     } else if (data.phase === 'playing') {
       if (joinedDuel) {
         switchToDuel();
         renderGame();
+      } else {
+        // Если ты не в игре, но дуэль идёт — ты видишь только сообщение
+        if (isDuelView) switchToMain();
       }
     } else if (data.phase === 'result') {
       if (joinedDuel) {
@@ -778,6 +812,8 @@
     mainView.classList.remove('hidden');
     duelView.classList.remove('show');
     joinedDuel = false;
+    joinDuelBtn.disabled = false;
+    joinDuelBtn.textContent = 'Участвовать';
   }
 
   function renderLobby() {
@@ -791,6 +827,15 @@
     lobbyCountdown.textContent = left;
     duelRoundEl.textContent = 'Лобби';
     
+    // Показываем кнопку "Участвовать", если ты ещё не в игре
+    if (joinedDuel) {
+      joinDuelBtn.disabled = true;
+      joinDuelBtn.textContent = 'Вы участвуете';
+    } else {
+      joinDuelBtn.disabled = false;
+      joinDuelBtn.textContent = 'Участвовать';
+    }
+    
     lobbyPlayers.innerHTML = '';
     if (duelState.players) {
       Object.keys(duelState.players).forEach(nick => {
@@ -801,10 +846,13 @@
       });
     }
     
-    if (left <= 0) {
+    if (left <= 0 && Object.keys(duelState.players || {}).length > 0) {
       set(ref(db, 'duel/phase'), 'playing');
       set(ref(db, 'duel/round'), 0);
       set(ref(db, 'duel/startedAt'), Date.now());
+    } else if (left <= 0 && Object.keys(duelState.players || {}).length === 0) {
+      // Никто не зашел — сбрасываем
+      set(ref(db, 'duel'), { phase: 'idle' });
     }
   }
 
