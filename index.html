@@ -12,12 +12,11 @@
     .status { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 12px; color: #a0b3d9; font-size: 14px; font-weight: 500; letter-spacing: 0.3px; }
     .status span { background: #2c3549; padding: 6px 14px; border-radius: 40px; box-shadow: inset 0 1px 3px #00000033; cursor: pointer; transition: 0.2s; }
     .status span:active { transform: scale(0.95); }
-    .status .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-    .status .leaderboard-badge { background: #2c3549; color: #ffe66d; padding: 6px 14px; border-radius: 40px; cursor: pointer; font-weight: 600; }
-    
+    .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .leaderboard-badge { background: #2c3549; color: #ffe66d; padding: 6px 14px; border-radius: 40px; cursor: pointer; font-weight: 600; }
+
     .main-view { transition: opacity 0.3s; }
     .main-view.hidden { display: none; }
-
     .duel-view { display: none; }
     .duel-view.show { display: block; }
 
@@ -117,14 +116,15 @@
   <div class="modal">
     <h2>🔨 Админ-панель</h2>
     <p id="adminTargetName">Выбери игрока</p>
-    <div id="adminUserList" style="max-height:200px;overflow-y:auto;margin-bottom:12px;"></div>
+    <div id="adminUserList" style="max-height:150px;overflow-y:auto;margin-bottom:12px;"></div>
     <div id="adminActions" style="display:none;">
       <button class="danger" id="mute1Btn">Мут 1 мин</button>
       <button class="danger" id="mute5Btn">Мут 5 мин</button>
       <button class="danger" id="mute10Btn">Мут 10 мин</button>
       <button class="success" id="unmuteBtn">Размутить</button>
     </div>
-    <button id="closeAdminBtn">Закрыть</button>
+    <button class="danger" id="resetDuelBtn" style="background: #ff6b6b; margin-top: 10px;">Сбросить дуэль</button>
+    <button id="closeAdminBtn" style="margin-top: 8px; background:#3c4c6e;">Закрыть</button>
   </div>
 </div>
 
@@ -141,7 +141,6 @@
     <div class="leaderboard-list" id="leaderboardList"></div>
   </div>
 
-  <!-- Обычный режим -->
   <div class="main-view" id="mainView">
     <div class="display-container">
       <div class="expression" id="expression">0</div>
@@ -209,7 +208,6 @@
     </div>
   </div>
 
-  <!-- Режим дуэли -->
   <div class="duel-view" id="duelView">
     <div class="duel-header">
       <span class="duel-round-info" id="duelRound">Ожидание...</span>
@@ -244,7 +242,6 @@
   const app = initializeApp({ databaseURL: DB_URL });
   const db = getDatabase(app);
 
-  // DOM
   const mainView = document.getElementById('mainView');
   const duelView = document.getElementById('duelView');
   const expressionEl = document.getElementById('expression');
@@ -285,6 +282,7 @@
   const adminTargetName = document.getElementById('adminTargetName');
   const adminActions = document.getElementById('adminActions');
   const closeAdminBtn = document.getElementById('closeAdminBtn');
+  const resetDuelBtn = document.getElementById('resetDuelBtn');
 
   // ===== ПРОФИЛЬ =====
   let myNick = localStorage.getItem('calc_nick');
@@ -341,4 +339,577 @@
 
   function updateMyProfileUI() {
     if (myNick && myColor) {
-      myProfileBtn.textContent = '👤 ' + 
+      myProfileBtn.textContent = '👤 ' + myNick;
+      myProfileBtn.style.color = myColor;
+      myProfileBtn.style.fontWeight = '700';
+    }
+  }
+  updateMyProfileUI();
+
+  // ===== КАЛЬКУЛЯТОР =====
+  let currentExpression = '';
+  let currentResult = '0';
+  let isError = false;
+  let justCalculated = false;
+
+  const calcRef = ref(db, 'calculator');
+
+  onValue(calcRef, (snap) => {
+    const data = snap.val() || { expression: '', result: '0' };
+    currentExpression = data.expression || '';
+    currentResult = data.result || '0';
+    isError = data.isError || false;
+    justCalculated = data.justCalculated || false;
+    expressionEl.textContent = currentExpression || '0';
+    resultEl.textContent = currentResult;
+  });
+
+  function updateCalculator(expr, res, err = false, justCalc = false) {
+    currentExpression = expr;
+    currentResult = res;
+    isError = err;
+    justCalculated = justCalc;
+    set(calcRef, { expression: expr, result: res, isError: err, justCalculated: justCalc });
+  }
+
+  function safeEval(expr) {
+    if (!expr) return '0';
+    let open = 0;
+    for (let ch of expr) {
+      if (ch === '(') open++;
+      if (ch === ')') open--;
+      if (open < 0) return 'Ошибка';
+    }
+    if (open !== 0) return 'Ошибка';
+
+    let clean = expr
+      .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+      .replace(/π/g, '(' + Math.PI + ')')
+      .replace(/(?<![a-zA-Z])e(?![a-zA-Z])/g, '(' + Math.E + ')')
+      .replace(/√\(/g, 'Math.sqrt(')
+      .replace(/sin\(/g, 'Math.sin(')
+      .replace(/cos\(/g, 'Math.cos(')
+      .replace(/log\(/g, 'Math.log10(')
+      .replace(/\^/g, '**');
+
+    try {
+      const r = Function('"use strict"; return (' + clean + ')')();
+      if (typeof r !== 'number' || !isFinite(r)) return 'Ошибка';
+      return String(parseFloat(r.toFixed(10)));
+    } catch { return 'Ошибка'; }
+  }
+
+  function handleCalcKey(key) {
+    let expr = currentExpression;
+    let res = currentResult;
+
+    if (key === 'C' || key === 'CE') { updateCalculator('', '0', false, false); return; }
+    
+    if (isError && /[\d.]/.test(key)) { expr = ''; res = '0'; isError = false; justCalculated = false; }
+    else if (isError) { expr = ''; res = '0'; isError = false; justCalculated = false; }
+
+    if (justCalculated && /[\d.]/.test(key)) { expr = ''; res = '0'; justCalculated = false; }
+    else if (justCalculated && ['+', '-', '*', '/', '×', '÷', '−'].includes(key)) { expr = currentResult; justCalculated = false; }
+
+    if (key === '←') {
+      expr = expr.slice(0, -1);
+      const newRes = expr ? safeEval(expr) : '0';
+      const isErr = newRes === 'Ошибка';
+      updateCalculator(expr, newRes, isErr, false);
+      return;
+    }
+
+    if (key === '=') {
+      const finalRes = safeEval(expr);
+      const isErr = finalRes === 'Ошибка';
+      updateCalculator(expr, finalRes, isErr, true);
+      return;
+    }
+
+    if (expr.length > 40) return;
+
+    const ops = ['+', '-', '*', '/', '×', '÷', '−'];
+
+    if (ops.includes(key) && ops.includes(expr.slice(-1))) expr = expr.slice(0, -1) + key;
+    else if (key === '.') {
+      const parts = expr.split(/[\+\-\*\/×÷−]/);
+      const lastPart = parts[parts.length - 1];
+      if (lastPart.includes('.')) return;
+      if (!lastPart) expr += '0.';
+      else expr += '.';
+    } else {
+      if (!expr && ['+', '*', '/', '×', '÷'].includes(key)) return;
+      expr += key;
+    }
+
+    const newRes = ops.includes(expr.slice(-1)) ? res : safeEval(expr);
+    const isErr = newRes === 'Ошибка';
+    updateCalculator(expr, newRes, isErr, false);
+  }
+
+  document.querySelectorAll('.calc-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      handleCalcKey(btn.getAttribute('data-key'));
+    });
+  });
+
+  fxToggle.addEventListener('click', () => {
+    scientificRow.classList.toggle('show');
+    fxToggle.classList.toggle('active');
+  });
+
+  // ===== ЧАТ =====
+  const chatRef = ref(db, 'chat');
+
+  onValue(chatRef, (snap) => {
+    const data = snap.val() || {};
+    const msgs = Object.values(data).sort((a, b) => a.ts - b.ts);
+    chatMessagesEl.innerHTML = '';
+    msgs.slice(-50).forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'chat-message';
+      const userSpan = document.createElement('span');
+      userSpan.className = 'chat-user';
+      userSpan.textContent = m.user + ':';
+      userSpan.style.color = m.color || '#5fa9ff';
+      const textSpan = document.createElement('span');
+      textSpan.className = 'chat-text';
+      textSpan.textContent = ' ' + m.text;
+      div.appendChild(userSpan);
+      div.appendChild(textSpan);
+      chatMessagesEl.appendChild(div);
+    });
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+  });
+
+  function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+    if (!myNick) { alert('Сначала введи ник'); return; }
+    push(chatRef, { user: myNick, color: myColor, text: text, ts: Date.now() });
+    chatInput.value = '';
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
+
+  // ===== ОНЛАЙН =====
+  let onlineRef = null;
+  let heartbeatInterval = null;
+
+  function setupOnline() {
+    if (!myNick || !myId) return;
+    if (heartbeatInterval) clearInterval(heartbeatInterval);
+    if (onlineRef) remove(onlineRef);
+    onlineRef = ref(db, 'online/' + myId);
+    const myData = { nick: myNick, color: myColor || '#5fa9ff', ts: Date.now() };
+    set(onlineRef, myData);
+    onDisconnect(onlineRef).remove();
+    heartbeatInterval = setInterval(() => {
+      if (onlineRef) set(onlineRef, { nick: myNick, color: myColor || '#5fa9ff', ts: Date.now() });
+    }, 5000);
+  }
+
+  if (myNick) setupOnline();
+
+  onValue(ref(db, 'online'), (snap) => {
+    const data = snap.val() || {};
+    const now = Date.now();
+    const activeUsers = Object.values(data).filter(u => u && (now - u.ts) < 15000).sort((a, b) => (a.nick || '').localeCompare(b.nick || ''));
+    onlineNumEl.textContent = activeUsers.length;
+    onlineListEl.innerHTML = '';
+    if (activeUsers.length === 0) {
+      onlineListEl.innerHTML = '<div style="color:#7f8fb0;font-size:13px;padding:4px;">Пока никого</div>';
+    } else {
+      activeUsers.forEach(u => {
+        const item = document.createElement('div');
+        item.className = 'online-list-item';
+        const dot = document.createElement('div');
+        dot.className = 'online-dot';
+        dot.style.background = u.color || '#7fe0a0';
+        const name = document.createElement('span');
+        name.textContent = u.nick || 'Гость';
+        name.style.color = u.color || '#cfdbf5';
+        name.style.fontWeight = '600';
+        item.appendChild(dot);
+        item.appendChild(name);
+        onlineListEl.appendChild(item);
+      });
+    }
+  });
+
+  onlineCountBtn.addEventListener('click', (e) => { e.stopPropagation(); onlineListEl.classList.toggle('show'); });
+  document.addEventListener('click', () => {
+    onlineListEl.classList.remove('show');
+    leaderboardPanel.classList.remove('show');
+  });
+  onlineListEl.addEventListener('click', (e) => e.stopPropagation());
+  
+  leaderboardBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    leaderboardPanel.classList.toggle('show');
+  });
+  leaderboardPanel.addEventListener('click', (e) => e.stopPropagation());
+
+  myProfileBtn.addEventListener('click', () => {
+    if (myNick === 'админ228') {
+      adminModal.classList.remove('hidden');
+      renderAdminList();
+    } else {
+      nickInput.value = myNick || '';
+      nickModal.classList.remove('hidden');
+      nickInput.focus();
+    }
+  });
+
+  // ===== АДМИН-ПАНЕЛЬ =====
+  let selectedUserId = null;
+  
+  function renderAdminList() {
+    adminUserList.innerHTML = '';
+    adminActions.style.display = 'none';
+    adminTargetName.textContent = 'Выбери игрока';
+    
+    onValue(ref(db, 'online'), (snap) => {
+      const data = snap.val() || {};
+      const now = Date.now();
+      const activeUsers = Object.values(data).filter(u => u && (now - u.ts) < 15000);
+      
+      adminUserList.innerHTML = '';
+      if (activeUsers.length === 0) {
+        adminUserList.innerHTML = '<div style="color:#7f8fb0;padding:8px;">Никого нет</div>';
+        return;
+      }
+      
+      activeUsers.forEach(u => {
+        const btn = document.createElement('button');
+        btn.textContent = u.nick;
+        btn.style.background = '#2c3549';
+        btn.style.color = u.color || '#fff';
+        btn.style.marginBottom = '6px';
+        btn.style.boxShadow = '0 3px 0 #1a2233';
+        btn.onclick = () => {
+          selectedUserId = u.nick;
+          adminTargetName.textContent = 'Выбран: ' + u.nick;
+          adminActions.style.display = 'block';
+        };
+        adminUserList.appendChild(btn);
+      });
+    }, { onlyOnce: true });
+  }
+
+  closeAdminBtn.addEventListener('click', () => {
+    adminModal.classList.add('hidden');
+    selectedUserId = null;
+  });
+
+  resetDuelBtn.addEventListener('click', () => {
+    set(ref(db, 'duel'), { phase: 'idle' });
+    push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: '⚠️ Админ сбросил дуэль.', ts: Date.now() });
+    adminModal.classList.add('hidden');
+  });
+
+  function setMute(nick, minutes) {
+    if (!nick) return;
+    const until = minutes > 0 ? Date.now() + minutes * 60000 : 0;
+    set(ref(db, 'mutes/' + nick), until > 0 ? until : null);
+    if (minutes > 0) {
+      push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: `🔨 ${nick} получил мут на ${minutes} мин.`, ts: Date.now() });
+    } else {
+      push(ref(db, 'chat'), { user: 'Система', color: '#7fe0a0', text: `✅ ${nick} размучен.`, ts: Date.now() });
+    }
+    adminActions.style.display = 'none';
+    selectedUserId = null;
+    adminTargetName.textContent = 'Выбери игрока';
+  }
+
+  document.getElementById('mute1Btn').onclick = () => setMute(selectedUserId, 1);
+  document.getElementById('mute5Btn').onclick = () => setMute(selectedUserId, 5);
+  document.getElementById('mute10Btn').onclick = () => setMute(selectedUserId, 10);
+  document.getElementById('unmuteBtn').onclick = () => setMute(selectedUserId, 0);
+
+  let myMuteUntil = 0;
+  if (myNick) {
+    onValue(ref(db, 'mutes/' + myNick), (snap) => {
+      myMuteUntil = snap.val() || 0;
+    });
+  }
+
+  // ===== ТАБЛИЦА ЛИДЕРОВ =====
+  onValue(ref(db, 'leaderboard'), (snap) => {
+    const data = snap.val() || {};
+    const sorted = Object.entries(data).sort((a, b) => (b[1].wins || 0) - (a[1].wins || 0)).slice(0, 5);
+    
+    leaderboardList.innerHTML = '';
+    if (sorted.length === 0) {
+      leaderboardList.innerHTML = '<div style="color:#7f8fb0;font-size:13px;">Пока никто не выигрывал</div>';
+      return;
+    }
+    
+    sorted.forEach(([nick, info], idx) => {
+      const el = document.createElement('div');
+      el.className = 'leaderboard-item';
+      const rank = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + '.';
+      el.innerHTML = `<span><span class="leaderboard-rank">${rank}</span>${nick}</span><span class="leaderboard-wins">${info.wins || 0} 🏆</span>`;
+      leaderboardList.appendChild(el);
+    });
+  });
+
+  // ===== ДУЭЛЬ =====
+  const duelRef = ref(db, 'duel');
+  let duelState = null;
+  let joinedDuel = false;
+  let isDuelView = false;
+
+  startDuelBtn.addEventListener('click', async () => {
+    if (!myNick) { alert('Сначала введи ник'); return; }
+    
+    const snap = await get(duelRef);
+    const current = snap.val();
+    if (current && current.phase && current.phase !== 'idle') {
+      alert('Дуэль уже идёт! Если висит — попроси админа228 сбросить.');
+      return;
+    }
+
+    const rounds = [];
+    for (let i = 1; i <= 10; i++) {
+      let a, b, op, answer;
+      if (i <= 3) {
+        a = Math.floor(Math.random() * 10) + 1;
+        b = Math.floor(Math.random() * 10) + 1;
+        op = '+';
+        answer = a + b;
+      } else if (i <= 6) {
+        a = Math.floor(Math.random() * 15) + 5;
+        b = Math.floor(Math.random() * 15) + 5;
+        op = Math.random() > 0.5 ? '+' : '-';
+        if (op === '-' && a < b) [a, b] = [b, a];
+        answer = op === '+' ? a + b : a - b;
+      } else if (i <= 8) {
+        a = Math.floor(Math.random() * 10) + 2;
+        b = Math.floor(Math.random() * 9) + 2;
+        op = '×';
+        answer = a * b;
+      } else {
+        b = Math.floor(Math.random() * 9) + 2;
+        answer = Math.floor(Math.random() * 10) + 2;
+        a = answer * b;
+        op = '÷';
+      }
+      
+      const question = `${a} ${op} ${b}`;
+      const correct = parseFloat(String(answer));
+      const options = new Set([correct]);
+      while (options.size < 4) {
+        const offset = Math.floor(Math.random() * 20) - 10;
+        let wrong = correct + offset;
+        if (wrong === correct || wrong < 0) continue;
+        options.add(parseFloat(wrong.toFixed(2)));
+      }
+      const opts = Array.from(options).sort(() => Math.random() - 0.5);
+      rounds.push({ question, correct, options: opts });
+    }
+
+    set(duelRef, {
+      phase: 'lobby',
+      round: 0,
+      rounds: rounds,
+      startedAt: Date.now(),
+      host: myNick,
+      players: {},
+      answers: {}
+    });
+  });
+
+  onValue(duelRef, (snap) => {
+    const data = snap.val();
+    duelState = data;
+    
+    if (!data || !data.phase || data.phase === 'idle') {
+      switchToMain();
+      return;
+    }
+
+    if (data.phase === 'lobby') {
+      if (!joinedDuel && myNick) {
+        joinDuel();
+      }
+      if (joinedDuel) {
+        switchToDuel();
+        renderLobby();
+      }
+    } else if (data.phase === 'playing') {
+      if (joinedDuel) {
+        switchToDuel();
+        renderGame();
+      }
+    } else if (data.phase === 'result') {
+      if (joinedDuel) {
+        switchToDuel();
+        renderResult();
+      }
+    }
+  });
+
+  function joinDuel() {
+    if (!myNick || joinedDuel) return;
+    joinedDuel = true;
+    update(ref(db, 'duel/players/' + myNick), { score: 0 });
+  }
+
+  function switchToDuel() {
+    if (isDuelView) return;
+    isDuelView = true;
+    mainView.classList.add('hidden');
+    duelView.classList.add('show');
+  }
+
+  function switchToMain() {
+    if (!isDuelView) return;
+    isDuelView = false;
+    mainView.classList.remove('hidden');
+    duelView.classList.remove('show');
+    joinedDuel = false;
+  }
+
+  function renderLobby() {
+    if (!duelState) return;
+    lobbyScreen.style.display = 'block';
+    gameScreen.style.display = 'none';
+    resultScreen.style.display = 'none';
+    
+    const elapsed = Math.floor((Date.now() - duelState.startedAt) / 1000);
+    const left = Math.max(0, 15 - elapsed);
+    lobbyCountdown.textContent = left;
+    duelRoundEl.textContent = 'Лобби';
+    
+    lobbyPlayers.innerHTML = '';
+    if (duelState.players) {
+      Object.keys(duelState.players).forEach(nick => {
+        const tag = document.createElement('div');
+        tag.className = 'lobby-player-tag';
+        tag.textContent = nick;
+        lobbyPlayers.appendChild(tag);
+      });
+    }
+    
+    if (left <= 0) {
+      set(ref(db, 'duel/phase'), 'playing');
+      set(ref(db, 'duel/round'), 0);
+      set(ref(db, 'duel/startedAt'), Date.now());
+    }
+  }
+
+  function renderGame() {
+    if (!duelState || duelState.phase !== 'playing') return;
+    lobbyScreen.style.display = 'none';
+    gameScreen.style.display = 'block';
+    resultScreen.style.display = 'none';
+    
+    const round = duelState.round;
+    const total = duelState.rounds.length;
+    
+    if (round >= total) {
+      const players = duelState.players || {};
+      let winner = null;
+      let maxScore = -1;
+      Object.entries(players).forEach(([nick, p]) => {
+        if ((p.score || 0) > maxScore) { maxScore = p.score || 0; winner = nick; }
+      });
+      
+      set(ref(db, 'duel/phase'), 'result');
+      set(ref(db, 'duel/winner'), winner);
+      
+      if (winner && maxScore > 0) {
+        get(ref(db, 'leaderboard/' + winner)).then(s => {
+          const cur = s.val()?.wins || 0;
+          set(ref(db, 'leaderboard/' + winner), { wins: cur + 1 });
+        });
+      }
+      return;
+    }
+    
+    const currentRound = duelState.rounds[round];
+    duelRoundEl.textContent = `Раунд ${round + 1}/${total}`;
+    
+    const myScore = duelState.players?.[myNick]?.score || 0;
+    duelMyScoreEl.textContent = `Счёт: ${myScore}`;
+    
+    duelQuestionEl.textContent = currentRound.question + ' = ?';
+    
+    const elapsed = Math.floor((Date.now() - duelState.startedAt) / 1000);
+    const left = Math.max(0, 15 - elapsed);
+    duelTimerEl.textContent = left;
+    
+    if (left <= 0) {
+      setTimeout(() => {
+        set(ref(db, 'duel/round'), round + 1);
+        set(ref(db, 'duel/startedAt'), Date.now());
+      }, 100);
+      return;
+    }
+    
+    duelOptionsEl.innerHTML = '';
+    const alreadyAnswered = duelState.answers?.[round]?.[myNick];
+    currentRound.options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.className = 'duel-option-big';
+      btn.textContent = opt;
+      btn.disabled = !!alreadyAnswered;
+      
+      if (alreadyAnswered) {
+        if (parseFloat(opt) === parseFloat(currentRound.correct)) btn.classList.add('correct');
+      }
+      
+      btn.onclick = () => {
+        if (alreadyAnswered) return;
+        const isCorrect = parseFloat(opt) === parseFloat(currentRound.correct);
+        if (isCorrect) {
+          btn.classList.add('correct');
+          const playersRef = ref(db, 'duel/players/' + myNick);
+          get(playersRef).then(s => {
+            const cur = s.val()?.score || 0;
+            update(playersRef, { score: cur + 1 });
+          });
+          set(ref(db, `duel/answers/${round}/${myNick}`), true);
+          setTimeout(() => {
+            set(ref(db, 'duel/round'), round + 1);
+            set(ref(db, 'duel/startedAt'), Date.now());
+          }, 800);
+        } else {
+          btn.classList.add('wrong');
+        }
+      };
+      duelOptionsEl.appendChild(btn);
+    });
+  }
+
+  function renderResult() {
+    if (!duelState) return;
+    lobbyScreen.style.display = 'none';
+    gameScreen.style.display = 'none';
+    resultScreen.style.display = 'block';
+    
+    const winner = duelState.winner || '—';
+    const myScore = duelState.players?.[myNick]?.score || 0;
+    
+    duelRoundEl.textContent = 'Завершено';
+    resultWinner.textContent = `Победитель: ${winner} 🏆`;
+    resultMyScore.textContent = `Твой счёт: ${myScore}`;
+    
+    setTimeout(() => {
+      set(ref(db, 'duel'), { phase: 'idle' });
+      switchToMain();
+    }, 5000);
+  }
+
+  setInterval(() => {
+    if (!duelState || !isDuelView) return;
+    if (duelState.phase === 'lobby') renderLobby();
+    else if (duelState.phase === 'playing') renderGame();
+  }, 1000);
+
+</script>
+</body>
+</html>
