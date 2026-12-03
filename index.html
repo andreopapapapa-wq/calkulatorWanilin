@@ -17,8 +17,9 @@
 
     .main-view { transition: opacity 0.3s; }
     .main-view.hidden { display: none; }
-    .duel-view { display: none; }
-    .duel-view.show { display: block; }
+    
+    .game-view { display: none; }
+    .game-view.show { display: block; }
 
     .chat-panel { display: none; background: #121825; border-radius: 20px; padding: 8px 12px; margin-bottom: 16px; border: 1px solid #2d3548; height: 150px; flex-direction: column; }
     .chat-panel.show { display: flex; }
@@ -33,30 +34,6 @@
     .input-row input:focus { border-color: #5f7fff; background: #0a0f18; }
     .input-row button { background: #3c4c6e; border: none; border-radius: 30px; color: white; font-weight: 600; padding: 0 20px; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 #1a2233; }
     .input-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a2233; }
-
-    .duel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .duel-score-badge { background: #2c3f66; color: #c9dcff; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 14px; }
-    .duel-round-info { color: #a0b3d9; font-size: 14px; font-weight: 600; }
-    .duel-timer-big { text-align: center; color: #ff6b6b; font-size: 36px; font-weight: 800; margin: 12px 0; text-shadow: 0 0 20px rgba(255,107,107,0.5); }
-    .duel-question-big { background: #0f131f; border-radius: 24px; padding: 32px 16px; text-align: center; color: #f0f4ff; font-size: 36px; font-weight: 800; margin-bottom: 16px; border: 2px solid #3f62b0; box-shadow: inset 0 4px 10px #00000066; }
-    .duel-options-big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .duel-option-big { background: #252e41; border: 2px solid #334059; border-radius: 20px; padding: 22px 10px; color: #e9f0ff; font-size: 24px; font-weight: 700; cursor: pointer; transition: 0.1s; box-shadow: 0 5px 0 #111722; }
-    .duel-option-big:active { transform: translateY(3px); box-shadow: 0 2px 0 #111722; }
-    .duel-option-big.correct { background: #2e5a3e; border-color: #4ecdc4; color: #a0ffb0; box-shadow: 0 5px 0 #1b3024; }
-    .duel-option-big.wrong { background: #5a3448; border-color: #ff6b6b; color: #ffc8dd; box-shadow: 0 5px 0 #2e1b26; }
-    .duel-option-big:disabled { cursor: default; opacity: 0.6; }
-    
-    .lobby-info { text-align: center; padding: 20px; }
-    .lobby-info h2 { color: #f0f4ff; margin-bottom: 12px; font-size: 24px; }
-    .lobby-info p { color: #a0b3d9; margin-bottom: 8px; font-size: 16px; }
-    .lobby-countdown { color: #ff6b6b; font-size: 48px; font-weight: 800; margin: 20px 0; }
-    .lobby-players { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
-    .lobby-player-tag { background: #2c3549; padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 600; }
-    .lobby-join-btn { background: #4ecdc4; color: #0b0f1a; border: none; border-radius: 30px; padding: 16px 40px; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 0 #2e8b84; margin: 10px 0; }
-    .lobby-join-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #2e8b84; }
-    .lobby-join-btn:disabled { background: #2c3549; color: #7f8fb0; box-shadow: 0 6px 0 #1a2233; cursor: default; }
-    .lobby-leave-btn { background: #5a3448; color: #ffc8dd; border: none; border-radius: 30px; padding: 12px 30px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 0 #2e1b26; margin: 5px 0; }
-    .lobby-leave-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #2e1b26; }
 
     .leaderboard-panel { display: none; background: #121825; border-radius: 20px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid #2d3548; }
     .leaderboard-panel.show { display: block; }
@@ -100,14 +77,91 @@
     
     .fx-toggle { background: #1f2a3e; border: 1px solid #2c3e5c; color: #88b4ff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
     .fx-toggle.active { background: #2c3f66; color: white; }
-    .fx-toggle.duel { background: #6c5ce7; border-color: #6c5ce7; color: white; margin-left: 8px; }
+    .fx-toggle.mini { background: #6c5ce7; border-color: #6c5ce7; color: white; margin-left: 8px; }
     .fx-toggle.chat { background: #2e5a3e; border-color: #2e5a3e; color: #a0ffb0; margin-left: 8px; }
     .scientific-row { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
     .scientific-row.show { display: grid; }
+
+    /* Меню мини-игр */
+    .mini-menu { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 150; align-items: center; justify-content: center; }
+    .mini-menu.show { display: flex; }
+    .mini-menu-content { background: #1e2434; border-radius: 32px; padding: 24px; width: 90%; max-width: 360px; border: 1px solid #3a4a6a; box-shadow: 0 20px 40px rgba(0,0,0,0.8); }
+    .mini-menu h2 { color: #f0f4ff; text-align: center; margin-bottom: 16px; font-size: 22px; }
+    .mini-game-btn { background: #252e41; border: 2px solid #334059; border-radius: 20px; padding: 20px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 14px; transition: 0.1s; }
+    .mini-game-btn:active { transform: scale(0.98); }
+    .mini-game-btn:hover { border-color: #6c5ce7; }
+    .mini-game-icon { font-size: 32px; }
+    .mini-game-info h3 { color: #e9f0ff; font-size: 16px; margin-bottom: 4px; }
+    .mini-game-info p { color: #8fa0c0; font-size: 12px; }
+    .mini-menu-close { width: 100%; background: #3c4c6e; border: none; border-radius: 20px; padding: 14px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+
+    /* Вордли */
+    .wordle-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .wordle-title { color: #f0f4ff; font-size: 18px; font-weight: 700; }
+    .wordle-exit-btn { background: #5a3448; color: #ffc8dd; border: none; border-radius: 20px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #2e1b26; }
+    .wordle-status { text-align: center; color: #a0b3d9; font-size: 13px; margin-bottom: 8px; }
+    .wordle-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; align-items: center; }
+    .wordle-row { display: flex; gap: 6px; }
+    .wordle-cell { width: 52px; height: 52px; background: #252e41; border: 2px solid #334059; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #e9f0ff; font-size: 24px; font-weight: 700; }
+    .wordle-cell.filled { border-color: #5f7fff; }
+    .wordle-cell.correct { background: #2e5a3e; border-color: #4ecdc4; color: #a0ffb0; }
+    .wordle-cell.present { background: #5a4a1e; border-color: #ffd93d; color: #ffe66d; }
+    .wordle-cell.absent { background: #1a1f2b; border-color: #2a2f3b; color: #5b6f92; }
+    .wordle-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .wordle-input-row input { flex: 1; background: #0d121e; border: 2px solid #334059; border-radius: 16px; padding: 14px 18px; font-size: 20px; color: #eef4ff; outline: none; text-align: center; letter-spacing: 8px; font-weight: 700; }
+    .wordle-input-row input:focus { border-color: #5f7fff; }
+    .wordle-input-row button { background: #3f62b0; color: white; border: none; border-radius: 16px; padding: 0 24px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #1d2b4a; }
+    .wordle-input-row button:active { transform: translateY(2px); box-shadow: 0 2px 0 #1d2b4a; }
+    .wordle-input-row button:disabled { background: #2c3549; color: #7f8fb0; box-shadow: 0 4px 0 #1a2233; cursor: default; }
+    .result-panel { text-align: center; padding: 30px 20px; }
+    .result-panel h2 { color: #ffe66d; font-size: 28px; margin-bottom: 16px; }
+    .result-panel p { color: #f0f4ff; font-size: 18px; margin-bottom: 8px; }
+
+    /* Уведомление о вызове */
+    .incoming-challenge { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #1e2434; border: 2px solid #6c5ce7; border-radius: 20px; padding: 16px 20px; z-index: 200; box-shadow: 0 10px 40px rgba(108,92,231,0.5); min-width: 280px; display: none; }
+    .incoming-challenge.show { display: block; animation: slideDown 0.3s; }
+    @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .incoming-text { color: #f0f4ff; font-size: 15px; margin-bottom: 12px; text-align: center; }
+    .incoming-btns { display: flex; gap: 8px; }
+    .incoming-btns button { flex: 1; border: none; border-radius: 14px; padding: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .accept-btn { background: #2e5a3e; color: #a0ffb0; box-shadow: 0 3px 0 #1b3024; }
+    .decline-btn { background: #5a3448; color: #ffc8dd; box-shadow: 0 3px 0 #2e1b26; }
   </style>
 </head>
 <body>
 
+<!-- Уведомление о вызове -->
+<div class="incoming-challenge" id="incomingChallenge">
+  <div class="incoming-text" id="incomingText">Тебе бросил вызов!</div>
+  <div class="incoming-btns">
+    <button class="accept-btn" id="acceptChallengeBtn">Принять</button>
+    <button class="decline-btn" id="declineChallengeBtn">Отказать</button>
+  </div>
+</div>
+
+<!-- Меню мини-игр -->
+<div class="mini-menu" id="miniMenu">
+  <div class="mini-menu-content">
+    <h2>🎮 Мини-игры</h2>
+    <div class="mini-game-btn" id="pickDuel">
+      <div class="mini-game-icon">⚔️</div>
+      <div class="mini-game-info">
+        <h3>Дуэль</h3>
+        <p>Викторина 1 на 1, кто быстрее</p>
+      </div>
+    </div>
+    <div class="mini-game-btn" id="pickWordle">
+      <div class="mini-game-icon">🔢</div>
+      <div class="mini-game-info">
+        <h3>Число-Вордли</h3>
+        <p>Угадай 5 цифр за 6 попыток</p>
+      </div>
+    </div>
+    <button class="mini-menu-close" id="miniMenuClose">Закрыть</button>
+  </div>
+</div>
+
+<!-- Ник -->
 <div class="modal-overlay hidden" id="nickModal">
   <div class="modal">
     <h2>👋 Привет!</h2>
@@ -117,6 +171,7 @@
   </div>
 </div>
 
+<!-- Админ -->
 <div class="modal-overlay hidden" id="adminModal">
   <div class="modal">
     <h2>🔨 Админ-панель</h2>
@@ -128,7 +183,7 @@
       <button class="danger" id="mute10Btn">Мут 10 мин</button>
       <button class="success" id="unmuteBtn">Размутить</button>
     </div>
-    <button class="danger" id="resetDuelBtn" style="background: #ff6b6b; margin-top: 10px;">Сбросить дуэль</button>
+    <button class="danger" id="resetGameBtn" style="background: #ff6b6b; margin-top: 10px;">Сбросить игру</button>
     <button id="closeAdminBtn" style="margin-top: 8px; background:#3c4c6e;">Закрыть</button>
   </div>
 </div>
@@ -146,6 +201,7 @@
     <div class="leaderboard-list" id="leaderboardList"></div>
   </div>
 
+  <!-- Обычный режим -->
   <div class="main-view" id="mainView">
     <div class="display-container">
       <div class="expression" id="expression">0</div>
@@ -162,7 +218,7 @@
 
     <div style="text-align:center;">
       <button class="fx-toggle" id="fxToggle">🔬 Научный</button>
-      <button class="fx-toggle duel" id="startDuelBtn">⚔️ Дуэль</button>
+      <button class="fx-toggle mini" id="miniGamesBtn">🎮 Мини-игры</button>
       <button class="fx-toggle chat" id="chatToggleBtn">💬 Чат</button>
     </div>
 
@@ -209,28 +265,46 @@
     </div>
   </div>
 
-  <div class="duel-view" id="duelView">
-    <div class="duel-header">
-      <span class="duel-round-info" id="duelRound">Ожидание...</span>
-      <span class="duel-score-badge" id="duelMyScore">Счёт: 0</span>
+  <!-- Вордли -->
+  <div class="game-view" id="wordleView">
+    <div class="wordle-header">
+      <span class="wordle-title">🔢 Число-Вордли</span>
+      <button class="wordle-exit-btn" id="wordleExitBtn">Выйти</button>
     </div>
-    <div id="lobbyScreen" class="lobby-info">
-      <h2>⚔️ Дуэль</h2>
-      <p>Ждём игроков...</p>
-      <button class="lobby-join-btn" id="joinDuelBtn">Участвовать</button>
-      <button class="lobby-leave-btn" id="leaveDuelBtn">Выйти</button>
-      <div class="lobby-countdown" id="lobbyCountdown">15</div>
-      <div class="lobby-players" id="lobbyPlayers"></div>
+    <div class="wordle-status">Игра с <b id="wordleOpponent">—</b></div>
+    <div class="wordle-timer" id="wordleTimer" style="text-align:center; color:#ff6b6b; font-weight:700; margin-bottom:8px;"></div>
+    <div class="wordle-grid" id="wordleGrid"></div>
+    <div class="wordle-input-row">
+      <input type="text" id="wordleInput" maxlength="5" inputmode="numeric" pattern="[0-9]*" placeholder="5 цифр">
+      <button id="wordleSubmitBtn">Проверить</button>
     </div>
-    <div id="gameScreen" style="display:none;">
-      <div class="duel-timer-big" id="duelTimer">15</div>
-      <div class="duel-question-big" id="duelQuestion">?</div>
-      <div class="duel-options-big" id="duelOptions"></div>
+    <div id="wordleResult" class="result-panel" style="display:none;">
+      <h2 id="wordleResultTitle">🏆 Победа!</h2>
+      <p id="wordleResultText"></p>
+      <p id="wordleSecretText" style="color:#a0b3d9; font-size:14px;"></p>
     </div>
-    <div id="resultScreen" style="display:none; text-align:center; padding: 40px 20px;">
-      <h2 style="color:#ffe66d; font-size:32px; margin-bottom:16px;">🏆 Дуэль окончена!</h2>
-      <p style="color:#f0f4ff; font-size:20px; margin-bottom:8px;" id="resultWinner">Победитель: —</p>
-      <p style="color:#a0b3d9; font-size:16px;" id="resultMyScore">Твой счёт: 0</p>
+  </div>
+
+  <!-- Дуэль -->
+  <div class="game-view" id="duelView">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <span style="color:#f0f4ff; font-weight:700;">⚔️ Дуэль</span>
+      <button class="wordle-exit-btn" id="duelExitBtn">Выйти</button>
+    </div>
+    <div id="duelLobby" style="text-align:center; padding:20px;">
+      <h2 style="color:#f0f4ff; margin-bottom:12px;">Ожидание...</h2>
+      <div style="color:#ff6b6b; font-size:48px; font-weight:800; margin:20px 0;" id="duelCountdown">15</div>
+      <div id="duelPlayersList" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px;"></div>
+      <button class="lobby-join-btn" id="duelJoinBtn" style="background:#4ecdc4; color:#0b0f1a; border:none; border-radius:30px; padding:16px 40px; font-size:20px; font-weight:800; cursor:pointer; box-shadow:0 6px 0 #2e8b84;">Участвовать</button>
+    </div>
+    <div id="duelGame" style="display:none;">
+      <div style="text-align:center; color:#ff6b6b; font-size:36px; font-weight:800; margin:12px 0;" id="duelTimer">15</div>
+      <div style="background:#0f131f; border-radius:24px; padding:32px 16px; text-align:center; color:#f0f4ff; font-size:36px; font-weight:800; margin-bottom:16px; border:2px solid #3f62b0;" id="duelQuestion">?</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;" id="duelOptions"></div>
+    </div>
+    <div id="duelResult" style="display:none; text-align:center; padding:30px 20px;">
+      <h2 style="color:#ffe66d; font-size:28px; margin-bottom:16px;">🏆 Дуэль окончена!</h2>
+      <p style="color:#f0f4ff; font-size:18px;" id="duelWinner">Победитель: —</p>
     </div>
   </div>
 </div>
@@ -246,7 +320,9 @@
   const db = getDatabase(app);
 
   const mainView = document.getElementById('mainView');
+  const wordleView = document.getElementById('wordleView');
   const duelView = document.getElementById('duelView');
+  
   const expressionEl = document.getElementById('expression');
   const resultEl = document.getElementById('result');
   const chatPanel = document.getElementById('chatPanel');
@@ -263,22 +339,42 @@
   const leaderboardList = document.getElementById('leaderboardList');
   const fxToggle = document.getElementById('fxToggle');
   const scientificRow = document.getElementById('scientificRow');
-  const startDuelBtn = document.getElementById('startDuelBtn');
+  const miniGamesBtn = document.getElementById('miniGamesBtn');
   
-  const duelRoundEl = document.getElementById('duelRound');
-  const duelMyScoreEl = document.getElementById('duelMyScore');
-  const lobbyScreen = document.getElementById('lobbyScreen');
-  const gameScreen = document.getElementById('gameScreen');
-  const resultScreen = document.getElementById('resultScreen');
-  const lobbyCountdown = document.getElementById('lobbyCountdown');
-  const lobbyPlayers = document.getElementById('lobbyPlayers');
-  const joinDuelBtn = document.getElementById('joinDuelBtn');
-  const leaveDuelBtn = document.getElementById('leaveDuelBtn');
-  const duelTimerEl = document.getElementById('duelTimer');
-  const duelQuestionEl = document.getElementById('duelQuestion');
-  const duelOptionsEl = document.getElementById('duelOptions');
-  const resultWinner = document.getElementById('resultWinner');
-  const resultMyScore = document.getElementById('resultMyScore');
+  const miniMenu = document.getElementById('miniMenu');
+  const miniMenuClose = document.getElementById('miniMenuClose');
+  const pickDuel = document.getElementById('pickDuel');
+  const pickWordle = document.getElementById('pickWordle');
+  
+  // Вордли
+  const wordleExitBtn = document.getElementById('wordleExitBtn');
+  const wordleOpponentEl = document.getElementById('wordleOpponent');
+  const wordleTimerEl = document.getElementById('wordleTimer');
+  const wordleGrid = document.getElementById('wordleGrid');
+  const wordleInput = document.getElementById('wordleInput');
+  const wordleSubmitBtn = document.getElementById('wordleSubmitBtn');
+  const wordleResult = document.getElementById('wordleResult');
+  const wordleResultTitle = document.getElementById('wordleResultTitle');
+  const wordleResultText = document.getElementById('wordleResultText');
+  const wordleSecretText = document.getElementById('wordleSecretText');
+  
+  // Дуэль
+  const duelExitBtn = document.getElementById('duelExitBtn');
+  const duelLobby = document.getElementById('duelLobby');
+  const duelGame = document.getElementById('duelGame');
+  const duelResult = document.getElementById('duelResult');
+  const duelCountdown = document.getElementById('duelCountdown');
+  const duelPlayersList = document.getElementById('duelPlayersList');
+  const duelJoinBtn = document.getElementById('duelJoinBtn');
+  const duelTimer = document.getElementById('duelTimer');
+  const duelQuestion = document.getElementById('duelQuestion');
+  const duelOptions = document.getElementById('duelOptions');
+  const duelWinner = document.getElementById('duelWinner');
+  
+  const incomingChallenge = document.getElementById('incomingChallenge');
+  const incomingText = document.getElementById('incomingText');
+  const acceptChallengeBtn = document.getElementById('acceptChallengeBtn');
+  const declineChallengeBtn = document.getElementById('declineChallengeBtn');
   
   const nickModal = document.getElementById('nickModal');
   const nickInput = document.getElementById('nickInput');
@@ -289,7 +385,7 @@
   const adminTargetName = document.getElementById('adminTargetName');
   const adminActions = document.getElementById('adminActions');
   const closeAdminBtn = document.getElementById('closeAdminBtn');
-  const resetDuelBtn = document.getElementById('resetDuelBtn');
+  const resetGameBtn = document.getElementById('resetGameBtn');
 
   // ===== ПРОФИЛЬ =====
   let myNick = localStorage.getItem('calc_nick');
@@ -629,9 +725,10 @@
     selectedUserId = null;
   });
 
-  resetDuelBtn.addEventListener('click', () => {
+  resetGameBtn.addEventListener('click', () => {
+    set(ref(db, 'wordle'), { phase: 'idle' });
     set(ref(db, 'duel'), { phase: 'idle' });
-    push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: '⚠️ Админ сбросил дуэль.', ts: Date.now() });
+    push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: '⚠️ Админ сбросил все игры.', ts: Date.now() });
     adminModal.classList.add('hidden');
   });
 
@@ -674,321 +771,356 @@
     });
   });
 
-  // ===== ДУЭЛЬ =====
-  const duelRef = ref(db, 'duel');
-  let duelState = null;
-  let joinedDuel = false;
-  let isDuelView = false;
-  let duelCooldown = false;
+  // ===== МИНИ-ИГРЫ МЕНЮ =====
+  miniGamesBtn.addEventListener('click', () => {
+    miniMenu.classList.add('show');
+  });
+  
+  miniMenuClose.addEventListener('click', () => {
+    miniMenu.classList.remove('show');
+  });
+  
+  miniMenu.addEventListener('click', (e) => {
+    if (e.target === miniMenu) miniMenu.classList.remove('show');
+  });
 
-  // ГЛОБАЛЬНЫЙ ТАЙМЕР ДЛЯ СБРОСА ЗАВИСШИХ ДУЭЛЕЙ
-  setInterval(() => {
-    if (!duelState || !duelState.phase || duelState.phase === 'idle') return;
+  pickWordle.addEventListener('click', () => {
+    miniMenu.classList.remove('show');
+    startWordleFlow();
+  });
+
+  pickDuel.addEventListener('click', () => {
+    miniMenu.classList.remove('show');
+    startDuelFlow();
+  });
+
+  // ===== ВОРДЛИ (Число-Вордли) =====
+  const wordleRef = ref(db, 'wordle');
+  let wordleState = null;
+  let myWordleSecret = null;
+  let myWordleAttempts = 0;
+  let myWordleGuesses = [];
+  let wordleOpponentNick = null;
+  let wordleTimerInterval = null;
+
+  function generateSecret() {
+    const digits = [0,1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+    return digits.slice(0, 5).join('');
+  }
+
+  async function startWordleFlow() {
+    if (!myNick) { alert('Введи ник'); return; }
     
-    const elapsed = Date.now() - (duelState.startedAt || 0);
-    if ((duelState.phase === 'lobby' || duelState.phase === 'result') && elapsed > 120000) {
-      set(ref(db, 'duel'), { phase: 'idle' });
-      if (myNick === 'админ228') {
-        push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: '⚠️ Дуэль автоматически сброшена (зависла).', ts: Date.now() });
-      }
-    }
-  }, 5000);
+    // Показываем список онлайн игроков для выбора
+    showChallengeList('wordle');
+  }
 
-  startDuelBtn.addEventListener('click', async () => {
-    if (!myNick) { alert('Сначала введи ник'); return; }
-    if (checkMute()) return;
-    if (duelCooldown) return;
-    duelCooldown = true;
-    setTimeout(() => { duelCooldown = false; }, 2000);
-
-    const snap = await get(duelRef);
-    const current = snap.val();
-    if (current && current.phase && current.phase !== 'idle') {
-      alert('Дуэль уже идёт! Если висит — попроси админ228 сбросить.');
+  function showChallengeList(gameType) {
+    const onlineList = document.querySelectorAll('.online-list-item');
+    if (onlineList.length === 0) {
+      alert('Никого нет онлайн');
       return;
     }
-
-    const rounds = [];
-    for (let i = 1; i <= 10; i++) {
-      let a, b, op, answer;
-      if (i <= 3) {
-        a = Math.floor(Math.random() * 10) + 1;
-        b = Math.floor(Math.random() * 10) + 1;
-        op = '+';
-        answer = a + b;
-      } else if (i <= 6) {
-        a = Math.floor(Math.random() * 15) + 5;
-        b = Math.floor(Math.random() * 15) + 5;
-        op = Math.random() > 0.5 ? '+' : '-';
-        if (op === '-' && a < b) [a, b] = [b, a];
-        answer = op === '+' ? a + b : a - b;
-      } else if (i <= 8) {
-        a = Math.floor(Math.random() * 10) + 2;
-        b = Math.floor(Math.random() * 9) + 2;
-        op = '×';
-        answer = a * b;
-      } else {
-        b = Math.floor(Math.random() * 9) + 2;
-        answer = Math.floor(Math.random() * 10) + 2;
-        a = answer * b;
-        op = '÷';
-      }
-      
-      const question = `${a} ${op} ${b}`;
-      const correct = parseFloat(String(answer));
-      const options = new Set([correct]);
-      while (options.size < 4) {
-        const offset = Math.floor(Math.random() * 20) - 10;
-        let wrong = correct + offset;
-        if (wrong === correct || wrong < 0) continue;
-        options.add(parseFloat(wrong.toFixed(2)));
-      }
-      const opts = Array.from(options).sort(() => Math.random() - 0.5);
-      rounds.push({ question, correct, options: opts });
-    }
-
-    set(duelRef, {
-      phase: 'lobby',
-      round: 0,
-      rounds: rounds,
-      startedAt: Date.now(),
-      host: myNick,
-      players: {},
-      answers: {}
-    });
-  });
-
-  // ОБРАБОТЧИК КНОПКИ "УЧАСТВОВАТЬ"
-  joinDuelBtn.addEventListener('click', () => {
-    if (!myNick) return;
-    if (checkMute()) return;
     
-    // Добавляем себя в базу
-    update(ref(db, 'duel/players/' + myNick), { score: 0 });
-    joinedDuel = true;
-    
-    joinDuelBtn.disabled = true;
-    joinDuelBtn.textContent = 'Вы участвуете';
-  });
-
-  // ОБРАБОТЧИК КНОПКИ "ВЫЙТИ"
-  leaveDuelBtn.addEventListener('click', () => {
-    // Удаляем себя из базы
-    if (myNick) {
-      remove(ref(db, 'duel/players/' + myNick));
-    }
-    joinedDuel = false;
-    switchToMain();
-    
-    // Проверяем, остались ли игроки. Если нет — сбрасываем дуэль
-    get(duelRef).then(snap => {
-      const data = snap.val();
-      if (data && data.players && Object.keys(data.players).length === 0) {
-        set(ref(db, 'duel'), { phase: 'idle' });
-      }
-    });
-  });
-
-  onValue(duelRef, (snap) => {
-    const data = snap.val();
-    duelState = data;
-    
-    if (!data || !data.phase || data.phase === 'idle') {
-      switchToMain();
-      return;
-    }
-
-    if (data.phase === 'lobby') {
-      switchToDuel();
-      renderLobby();
-    } else if (data.phase === 'playing') {
-      // Если игра началась, но мы не в players — не показываем игру
-      if (data.players && data.players[myNick]) {
-        switchToDuel();
-        renderGame();
-      } else {
-        if (isDuelView) switchToMain();
-      }
-    } else if (data.phase === 'result') {
-      if (data.players && data.players[myNick]) {
-        switchToDuel();
-        renderResult();
-      }
-    }
-  });
-
-  function switchToDuel() {
-    if (isDuelView) return;
-    isDuelView = true;
-    mainView.classList.add('hidden');
-    duelView.classList.add('show');
-  }
-
-  function switchToMain() {
-    if (!isDuelView) return;
-    isDuelView = false;
-    mainView.classList.remove('hidden');
-    duelView.classList.remove('show');
-    joinedDuel = false;
-    joinDuelBtn.disabled = false;
-    joinDuelBtn.textContent = 'Участвовать';
-  }
-
-  function renderLobby() {
-    if (!duelState) return;
-    lobbyScreen.style.display = 'block';
-    gameScreen.style.display = 'none';
-    resultScreen.style.display = 'none';
-    
-    const elapsed = Math.floor((Date.now() - duelState.startedAt) / 1000);
-    const left = Math.max(0, 15 - elapsed);
-    lobbyCountdown.textContent = left;
-    duelRoundEl.textContent = 'Лобби';
-    
-    // Обновляем состояние кнопок
-    if (joinedDuel) {
-      joinDuelBtn.disabled = true;
-      joinDuelBtn.textContent = 'Вы участвуете';
-    } else {
-      joinDuelBtn.disabled = false;
-      joinDuelBtn.textContent = 'Участвовать';
-    }
-    
-    lobbyPlayers.innerHTML = '';
-    const players = duelState.players || {};
-    const playerCount = Object.keys(players).length;
-    
-    Object.keys(players).forEach(nick => {
-      const tag = document.createElement('div');
-      tag.className = 'lobby-player-tag';
-      tag.textContent = nick;
-      lobbyPlayers.appendChild(tag);
-    });
-    
-    // ЗАПУСК ТОЛЬКО ЕСЛИ МИНИМУМ 2 ИГРОКА
-    if (left <= 0) {
-      if (playerCount >= 2) {
-        set(ref(db, 'duel/phase'), 'playing');
-        set(ref(db, 'duel/round'), 0);
-        set(ref(db, 'duel/startedAt'), Date.now());
-      } else {
-        // Если игроков меньше 2 — отменяем
-        set(ref(db, 'duel'), { phase: 'idle' });
-        if (myNick === 'админ228') {
-          push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: '⚠️ Дуэль отменена: недостаточно игроков.', ts: Date.now() });
-        }
-      }
-    }
-  }
-
-  function renderGame() {
-    if (!duelState || duelState.phase !== 'playing') return;
-    lobbyScreen.style.display = 'none';
-    gameScreen.style.display = 'block';
-    resultScreen.style.display = 'none';
-    
-    const round = duelState.round;
-    const total = duelState.rounds.length;
-    
-    if (round >= total) {
-      const players = duelState.players || {};
-      let winner = null;
-      let maxScore = -1;
-      Object.entries(players).forEach(([nick, p]) => {
-        if ((p.score || 0) > maxScore) { maxScore = p.score || 0; winner = nick; }
+    // Собираем список ников
+    const players = [];
+    onValue(ref(db, 'online'), (snap) => {
+      const data = snap.val() || {};
+      const now = Date.now();
+      Object.values(data).filter(u => u && (now - u.ts) < 15000).forEach(u => {
+        if (u.nick !== myNick) players.push(u.nick);
       });
-      
-      set(ref(db, 'duel/phase'), 'result');
-      set(ref(db, 'duel/winner'), winner);
-      
-      if (winner && maxScore > 0) {
-        get(ref(db, 'leaderboard/' + winner)).then(s => {
-          const cur = s.val()?.wins || 0;
-          set(ref(db, 'leaderboard/' + winner), { wins: cur + 1 });
-        });
-      }
-      return;
-    }
-    
-    const currentRound = duelState.rounds[round];
-    duelRoundEl.textContent = `Раунд ${round + 1}/${total}`;
-    
-    const myScore = duelState.players?.[myNick]?.score || 0;
-    duelMyScoreEl.textContent = `Счёт: ${myScore}`;
-    
-    duelQuestionEl.textContent = currentRound.question + ' = ?';
-    
-    const elapsed = Math.floor((Date.now() - duelState.startedAt) / 1000);
-    const left = Math.max(0, 15 - elapsed);
-    duelTimerEl.textContent = left;
-    
-    if (left <= 0) {
-      setTimeout(() => {
-        set(ref(db, 'duel/round'), round + 1);
-        set(ref(db, 'duel/startedAt'), Date.now());
-      }, 100);
-      return;
-    }
-    
-    duelOptionsEl.innerHTML = '';
-    const alreadyAnswered = duelState.answers?.[round]?.[myNick];
-    currentRound.options.forEach((opt) => {
-      const btn = document.createElement('button');
-      btn.className = 'duel-option-big';
-      btn.textContent = opt;
-      btn.disabled = !!alreadyAnswered;
-      
-      if (alreadyAnswered) {
-        if (parseFloat(opt) === parseFloat(currentRound.correct)) btn.classList.add('correct');
-      }
-      
-      btn.onclick = () => {
-        if (alreadyAnswered) return;
-        const isCorrect = parseFloat(opt) === parseFloat(currentRound.correct);
-        if (isCorrect) {
-          btn.classList.add('correct');
-          const playersRef = ref(db, 'duel/players/' + myNick);
-          get(playersRef).then(s => {
-            const cur = s.val()?.score || 0;
-            update(playersRef, { score: cur + 1 });
-          });
-          set(ref(db, `duel/answers/${round}/${myNick}`), true);
-          setTimeout(() => {
-            set(ref(db, 'duel/round'), round + 1);
-            set(ref(db, 'duel/startedAt'), Date.now());
-          }, 800);
-        } else {
-          btn.classList.add('wrong');
-        }
-      };
-      duelOptionsEl.appendChild(btn);
-    });
-  }
-
-  function renderResult() {
-    if (!duelState) return;
-    lobbyScreen.style.display = 'none';
-    gameScreen.style.display = 'none';
-    resultScreen.style.display = 'block';
-    
-    const winner = duelState.winner || '—';
-    const myScore = duelState.players?.[myNick]?.score || 0;
-    
-    duelRoundEl.textContent = 'Завершено';
-    resultWinner.textContent = `Победитель: ${winner} 🏆`;
-    resultMyScore.textContent = `Твой счёт: ${myScore}`;
+    }, { onlyOnce: true });
     
     setTimeout(() => {
-      set(ref(db, 'duel'), { phase: 'idle' });
-      switchToMain();
+      if (players.length === 0) {
+        alert('Никого нет онлайн');
+        return;
+      }
+      const target = prompt('Кому бросить вызов? (напиши ник)\n\nОнлайн: ' + players.join(', '));
+      if (!target) return;
+      if (!players.includes(target)) { alert('Такого игрока нет онлайн'); return; }
+      
+      // Отправляем вызов
+      set(ref(db, `challenges/${target}`), {
+        from: myNick,
+        game: gameType,
+        ts: Date.now()
+      });
+      alert('Вызов отправлен! Ждём ответа...');
+    }, 500);
+  }
+
+  // Слушаем входящие вызовы
+  if (myNick) {
+    onValue(ref(db, 'challenges/' + myNick), (snap) => {
+      const data = snap.val();
+      if (data && data.from && Date.now() - data.ts < 60000) {
+        incomingText.textContent = `⚔️ ${data.from} вызывает тебя в ${data.game === 'wordle' ? 'Число-Вордли' : 'Дуэль'}!`;
+        incomingChallenge.classList.add('show');
+        incomingChallenge.dataset.from = data.from;
+        incomingChallenge.dataset.game = data.game;
+      } else {
+        incomingChallenge.classList.remove('show');
+      }
+    });
+  }
+
+  acceptChallengeBtn.addEventListener('click', async () => {
+    const from = incomingChallenge.dataset.from;
+    const game = incomingChallenge.dataset.game;
+    if (!from) return;
+    
+    incomingChallenge.classList.remove('show');
+    remove(ref(db, 'challenges/' + myNick));
+    
+    if (game === 'wordle') {
+      // Начинаем вордли с этим игроком
+      const secret1 = generateSecret();
+      const secret2 = generateSecret();
+      
+      set(wordleRef, {
+        phase: 'playing',
+        player1: from,
+        player2: myNick,
+        secret1: secret1,
+        secret2: secret2,
+        attempts1: 0,
+        attempts2: 0,
+        guesses1: [],
+        guesses2: [],
+        startedAt: Date.now(),
+        winner: null
+      });
+    } else {
+      // Дуэль — пока не реализована, но можем отправить в лобби
+      alert('Дуэль скоро будет. Пока играй в Вордли!');
+    }
+  });
+
+  declineChallengeBtn.addEventListener('click', () => {
+    const from = incomingChallenge.dataset.from;
+    if (from) {
+      remove(ref(db, 'challenges/' + myNick));
+      set(ref(db, `challenge_declines/${from}`), { ts: Date.now() });
+    }
+    incomingChallenge.classList.remove('show');
+  });
+
+  // Слушаем вордли игру
+  onValue(wordleRef, (snap) => {
+    const data = snap.val();
+    wordleState = data;
+    
+    if (!data || data.phase !== 'playing') {
+      if (myWordleSecret) {
+        // Игра закончилась
+        endWordleUI();
+      }
+      return;
+    }
+    
+    // Мы в игре?
+    if (data.player1 === myNick) {
+      myWordleSecret = data.secret1;
+      myWordleAttempts = data.attempts1 || 0;
+      myWordleGuesses = data.guesses1 || [];
+      wordleOpponentNick = data.player2;
+    } else if (data.player2 === myNick) {
+      myWordleSecret = data.secret2;
+      myWordleAttempts = data.attempts2 || 0;
+      myWordleGuesses = data.guesses2 || [];
+      wordleOpponentNick = data.player1;
+    } else {
+      return; // мы не в игре
+    }
+    
+    // Показываем вьюху
+    mainView.classList.add('hidden');
+    wordleView.classList.add('show');
+    duelView.classList.remove('show');
+    
+    wordleOpponentEl.textContent = wordleOpponentNick || '—';
+    renderWordleGrid();
+    
+    // Проверяем, не угадали ли уже
+    if (data.winner) {
+      showWordleResult(data.winner);
+    }
+  });
+
+  function renderWordleGrid() {
+    wordleGrid.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const row = document.createElement('div');
+      row.className = 'wordle-row';
+      
+      for (let j = 0; j < 5; j++) {
+        const cell = document.createElement('div');
+        cell.className = 'wordle-cell';
+        
+        if (myWordleGuesses[i] && myWordleGuesses[i].digits) {
+          const digit = myWordleGuesses[i].digits[j];
+          const status = myWordleGuesses[i].status[j];
+          cell.textContent = digit;
+          cell.classList.add(status);
+        }
+        
+        row.appendChild(cell);
+      }
+      wordleGrid.appendChild(row);
+    }
+  }
+
+  function checkWordleGuess(secret, guess) {
+    const status = [];
+    const secretArr = secret.split('');
+    const guessArr = guess.split('');
+    const used = new Array(5).fill(false);
+    
+    // Сначала правильные позиции
+    for (let i = 0; i < 5; i++) {
+      if (guessArr[i] === secretArr[i]) {
+        status[i] = 'correct';
+        used[i] = true;
+      }
+    }
+    
+    // Потом остальные
+    for (let i = 0; i < 5; i++) {
+      if (status[i]) continue;
+      let found = false;
+      for (let j = 0; j < 5; j++) {
+        if (!used[j] && guessArr[i] === secretArr[j]) {
+          status[i] = 'present';
+          used[j] = true;
+          found = true;
+          break;
+        }
+      }
+      if (!found) status[i] = 'absent';
+    }
+    
+    return status;
+  }
+
+  wordleSubmitBtn.addEventListener('click', async () => {
+    if (!wordleState || wordleState.phase !== 'playing') return;
+    if (!myWordleSecret) return;
+    
+    const guess = wordleInput.value.trim();
+    if (!/^\d{5}$/.test(guess)) {
+      alert('Введи ровно 5 цифр');
+      return;
+    }
+    
+    // Проверяем, что цифры не повторяются
+    if (new Set(guess).size !== 5) {
+      alert('Цифры не должны повторяться');
+      return;
+    }
+    
+    if (myWordleAttempts >= 6) return;
+    
+    const status = checkWordleGuess(myWordleSecret, guess);
+    const isWin = status.every(s => s === 'correct');
+    
+    const newGuess = { digits: guess, status: status };
+    myWordleGuesses.push(newGuess);
+    myWordleAttempts++;
+    
+    const updateData = {};
+    if (wordleState.player1 === myNick) {
+      updateData.attempts1 = myWordleAttempts;
+      updateData.guesses1 = myWordleGuesses;
+    } else {
+      updateData.attempts2 = myWordleAttempts;
+      updateData.guesses2 = myWordleGuesses;
+    }
+    
+    if (isWin) {
+      updateData.winner = myNick;
+      updateData[wordleState.player1 === myNick ? 'secret1' : 'secret2'] = myWordleSecret;
+    } else if (myWordleAttempts >= 6) {
+      // Не угадали — проверяем, может второй уже угадал
+      const otherAttempts = wordleState.player1 === myNick ? wordleState.attempts2 : wordleState.attempts1;
+      const otherGuesses = wordleState.player1 === myNick ? wordleState.guesses2 : wordleState.guesses1;
+      if (otherAttempts >= 6 && !wordleState.winner) {
+        updateData.winner = 'draw';
+      }
+    }
+    
+    await update(wordleRef, updateData);
+    wordleInput.value = '';
+    
+    if (isWin) {
+      // Начисляем победу
+      get(ref(db, 'leaderboard/' + myNick)).then(s => {
+        const cur = s.val()?.wins || 0;
+        set(ref(db, 'leaderboard/' + myNick), { wins: cur + 1 });
+      });
+    }
+    
+    renderWordleGrid();
+  });
+
+  function showWordleResult(winner) {
+    wordleResult.style.display = 'block';
+    if (winner === myNick) {
+      wordleResultTitle.textContent = '🏆 Победа!';
+      wordleResultText.textContent = 'Ты разгадал число первым!';
+    } else if (winner === 'draw') {
+      wordleResultTitle.textContent = '🤝 Ничья';
+      wordleResultText.textContent = 'Никто не угадал за 6 попыток';
+    } else {
+      wordleResultTitle.textContent = '😔 Поражение';
+      wordleResultText.textContent = `${winner} разгадал первым`;
+    }
+    wordleSecretText.textContent = `Загаданное число: ${myWordleSecret}`;
+  }
+
+  function endWordleUI() {
+    wordleResult.style.display = 'block';
+    wordleSecretText.textContent = myWordleSecret ? `Твоё число: ${myWordleSecret}` : '';
+    setTimeout(() => {
+      set(wordleRef, { phase: 'idle' });
+      wordleView.classList.remove('show');
+      mainView.classList.remove('hidden');
+      myWordleSecret = null;
+      myWordleAttempts = 0;
+      myWordleGuesses = [];
+      wordleInput.value = '';
+      wordleResult.style.display = 'none';
     }, 5000);
   }
 
-  setInterval(() => {
-    if (!duelState || !isDuelView) return;
-    if (duelState.phase === 'lobby') renderLobby();
-    else if (duelState.phase === 'playing') renderGame();
-  }, 1000);
+  wordleExitBtn.addEventListener('click', () => {
+    if (wordleState && wordleState.phase === 'playing') {
+      if (confirm('Выйти из игры? Ты проиграешь.')) {
+        const updateData = {};
+        updateData.winner = wordleState.player1 === myNick ? wordleState.player2 : wordleState.player1;
+        update(wordleRef, updateData);
+      }
+    }
+    wordleView.classList.remove('show');
+    mainView.classList.remove('hidden');
+  });
+
+  // ===== ДУЭЛЬ (упрощённая) =====
+  async function startDuelFlow() {
+    if (!myNick) { alert('Введи ник'); return; }
+    showChallengeList('duel');
+  }
+
+  duelExitBtn.addEventListener('click', () => {
+    duelView.classList.remove('show');
+    mainView.classList.remove('hidden');
+  });
+
+  duelJoinBtn.addEventListener('click', () => {
+    // Заглушка
+    alert('Дуэль скоро!');
+  });
 
 </script>
 </body>
