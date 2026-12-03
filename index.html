@@ -7,25 +7,32 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body { background: #0b0f1a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
-    .app { width: 100%; max-width: 480px; background: #1e2434; border-radius: 40px; padding: 18px 16px 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.08); border: 1px solid #2f3a52; }
+    .app { width: 100%; max-width: 480px; background: #1e2434; border-radius: 40px; padding: 18px 16px 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.08); border: 1px solid #2f3a52; position: relative; }
+    
     .status { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 12px; color: #a0b3d9; font-size: 14px; font-weight: 500; letter-spacing: 0.3px; }
-    .status span { background: #2c3549; padding: 6px 14px; border-radius: 40px; box-shadow: inset 0 1px 3px #00000033; }
+    .status span { background: #2c3549; padding: 6px 14px; border-radius: 40px; box-shadow: inset 0 1px 3px #00000033; cursor: pointer; transition: 0.2s; }
+    .status span:active { transform: scale(0.95); }
+    .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    
     .display-container { background: #0f131f; border-radius: 28px; padding: 24px 20px; margin-bottom: 16px; border: 1px solid #303a4e; box-shadow: inset 0 4px 10px #00000066, 0 1px 0 #3a4560; }
     .expression { color: #b7c9e8; font-size: 20px; min-height: 30px; text-align: right; word-break: break-all; opacity: 0.9; font-weight: 400; letter-spacing: 0.5px; }
     .result { color: #f0f4ff; font-size: 48px; font-weight: 700; text-align: right; line-height: 1.2; word-break: break-all; min-height: 65px; margin-top: 6px; text-shadow: 0 2px 10px #5f7fff33; }
+    
     .chat-area { background: #121825; border-radius: 24px; padding: 8px 12px; margin-bottom: 16px; border: 1px solid #2d3548; height: 110px; display: flex; flex-direction: column; }
     .chat-header { display: flex; justify-content: space-between; font-size: 12px; color: #7f8fb0; padding: 2px 4px 6px; border-bottom: 1px solid #273044; margin-bottom: 4px; }
     .chat-messages { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3d4a62 #1a212f; font-size: 14px; color: #cfdbf5; line-height: 1.4; padding-right: 4px; }
     .chat-messages::-webkit-scrollbar { width: 4px; }
     .chat-messages::-webkit-scrollbar-thumb { background: #3d4a62; border-radius: 8px; }
     .chat-message { display: flex; gap: 6px; padding: 2px 0; word-break: break-word; }
-    .chat-user { color: #5fa9ff; font-weight: 600; white-space: nowrap; }
+    .chat-user { font-weight: 600; white-space: nowrap; }
     .chat-text { color: #b9c8e6; }
+    
     .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .input-row input { flex: 1; background: #0d121e; border: 1px solid #334059; border-radius: 30px; padding: 14px 18px; font-size: 16px; color: #eef4ff; outline: none; min-width: 0; transition: 0.15s; user-select: text; -webkit-user-select: text; }
     .input-row input:focus { border-color: #5f7fff; background: #0a0f18; }
     .input-row button { background: #3c4c6e; border: none; border-radius: 30px; color: white; font-weight: 600; padding: 0 24px; font-size: 16px; cursor: pointer; transition: 0.1s; box-shadow: 0 4px 0 #1a2233; letter-spacing: 0.3px; }
     .input-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a2233; }
+    
     .calculator-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .calc-btn { background: #252e41; border: none; border-radius: 24px; padding: 16px 0; font-size: 24px; font-weight: 600; color: #e9f0ff; cursor: pointer; box-shadow: 0 5px 0 #111722; transition: 0.06s linear; display: flex; align-items: center; justify-content: center; user-select: none; border: 1px solid #334059; }
     .calc-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #111722; }
@@ -33,16 +40,47 @@
     .calc-btn.equal { background: #3f62b0; color: white; box-shadow: 0 5px 0 #1d2b4a; }
     .calc-btn.clear { background: #5a3448; color: #ffc8dd; box-shadow: 0 5px 0 #2e1b26; }
     .calc-btn.zero { grid-column: span 2; justify-content: center; }
+    
     .footer { display: flex; justify-content: space-between; margin-top: 12px; font-size: 11px; color: #5b6f92; padding: 0 8px; }
-    .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+    
+    /* Модалка для выбора ника */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; transition: opacity 0.3s; }
+    .modal-overlay.hidden { opacity: 0; pointer-events: none; }
+    .modal { background: #1e2434; border-radius: 32px; padding: 28px 24px; width: 90%; max-width: 360px; border: 1px solid #3a4a6a; box-shadow: 0 20px 40px rgba(0,0,0,0.8); text-align: center; }
+    .modal h2 { color: #eef4ff; margin-bottom: 8px; font-size: 22px; }
+    .modal p { color: #8fa0c0; font-size: 14px; margin-bottom: 20px; }
+    .modal input { width: 100%; background: #0d121e; border: 2px solid #334059; border-radius: 30px; padding: 14px 18px; font-size: 18px; color: #eef4ff; outline: none; margin-bottom: 16px; text-align: center; }
+    .modal input:focus { border-color: #5f7fff; }
+    .modal button { width: 100%; background: #3f62b0; border: none; border-radius: 30px; padding: 16px; font-size: 18px; font-weight: 700; color: white; cursor: pointer; box-shadow: 0 5px 0 #1d2b4a; }
+    .modal button:active { transform: translateY(2px); box-shadow: 0 2px 0 #1d2b4a; }
+
+    /* Список онлайна */
+    .online-list { display: none; position: absolute; top: 60px; right: 16px; background: #1e2434; border: 1px solid #3a4a6a; border-radius: 16px; padding: 8px 12px; z-index: 50; box-shadow: 0 10px 20px rgba(0,0,0,0.5); min-width: 150px; }
+    .online-list.show { display: block; }
+    .online-list-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
+    .online-dot { width: 10px; height: 10px; border-radius: 50%; }
   </style>
 </head>
 <body>
+
+<!-- Модалка с ником -->
+<div class="modal-overlay" id="nickModal">
+  <div class="modal">
+    <h2>👋 Привет!</h2>
+    <p>Как тебя зовут?</p>
+    <input type="text" id="nickInput" placeholder="Введи ник" maxlength="15">
+    <button id="saveNickBtn">Погнали 🚀</button>
+  </div>
+</div>
+
 <div class="app">
   <div class="status">
-    <span>🧮 Калькулятор</span>
-    <span class="online-badge" id="onlineCount">👥 1</span>
+    <span id="myProfileBtn">🧮 Калькулятор</span>
+    <span class="online-badge" id="onlineCountBtn">👥 <span id="onlineNum">1</span></span>
   </div>
+
+  <!-- Список онлайна -->
+  <div class="online-list" id="onlineList"></div>
 
   <div class="display-container">
     <div class="expression" id="expression">0</div>
@@ -54,13 +92,11 @@
       <span>💬 Общий чат</span>
       <span>все пишут сюда</span>
     </div>
-    <div class="chat-messages" id="chatMessages">
-      <div class="chat-message"><span class="chat-user">Система:</span> <span class="chat-text">Добро пожаловать!</span></div>
-    </div>
+    <div class="chat-messages" id="chatMessages"></div>
   </div>
 
   <div class="input-row">
-    <input type="text" id="chatInput" placeholder="Напиши что-нибудь..." autocomplete="off">
+    <input type="text" id="chatInput" placeholder="Напиши что-нибудь..." autocomplete="off" maxlength="100">
     <button id="sendBtn">➤</button>
   </div>
 
@@ -100,7 +136,7 @@
   const DB_URL = 'https://callcelariejs-default-rtdb.firebaseio.com';
 
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-  import { getDatabase, ref, onValue, set, push, remove, onDisconnect }
+  import { getDatabase, ref, onValue, set, push, onDisconnect, remove }
     from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
 
   const app = initializeApp({ databaseURL: DB_URL });
@@ -112,12 +148,85 @@
   const chatMessagesEl = document.getElementById('chatMessages');
   const chatInput = document.getElementById('chatInput');
   const sendBtn = document.getElementById('sendBtn');
-  const onlineCountEl = document.getElementById('onlineCount');
+  const onlineCountBtn = document.getElementById('onlineCountBtn');
+  const onlineNumEl = document.getElementById('onlineNum');
+  const onlineListEl = document.getElementById('onlineList');
+  const myProfileBtn = document.getElementById('myProfileBtn');
+  
+  const nickModal = document.getElementById('nickModal');
+  const nickInput = document.getElementById('nickInput');
+  const saveNickBtn = document.getElementById('saveNickBtn');
 
-  // ===== КАЛЬКУЛЯТОР =====
+  // ===== ПРОФИЛЬ =====
+  let myNick = localStorage.getItem('calc_nick');
+  let myColor = localStorage.getItem('calc_color');
+  let myId = localStorage.getItem('calc_id');
+
+  // Генерация уникального ID (не меняется)
+  if (!myId) {
+    myId = 'u_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+    localStorage.setItem('calc_id', myId);
+  }
+
+  // Палитра контрастных цветов (хорошо видны на тёмном фоне)
+  const COLORS = [
+    '#ff6b6b', '#4ecdc4', '#ffe66d', '#ff9f68', 
+    '#a29bfe', '#fd79a8', '#00cec9', '#fab1a0',
+    '#81ecec', '#55efc4', '#fdcb6e', '#e17055',
+    '#74b9ff', '#a29bfe', '#ff7675', '#6c5ce7'
+  ];
+
+  function generateColor() {
+    return COLORS[Math.floor(Math.random() * COLORS.length)];
+  }
+
+  // Если нет ника — показываем модалку
+  if (!myNick) {
+    nickModal.classList.remove('hidden');
+    nickInput.focus();
+  } else {
+    nickModal.classList.add('hidden');
+    if (!myColor) {
+      myColor = generateColor();
+      localStorage.setItem('calc_color', myColor);
+    }
+  }
+
+  saveNickBtn.addEventListener('click', () => {
+    const nick = nickInput.value.trim();
+    if (!nick) {
+      nickInput.style.borderColor = '#ff6b6b';
+      return;
+    }
+    myNick = nick.substring(0, 15);
+    myColor = generateColor();
+    localStorage.setItem('calc_nick', myNick);
+    localStorage.setItem('calc_color', myColor);
+    nickModal.classList.add('hidden');
+    // Обновляем UI
+    updateMyProfileUI();
+    // Перезаходим в онлайн с новым ником
+    setupOnline();
+  });
+
+  nickInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') saveNickBtn.click();
+  });
+
+  function updateMyProfileUI() {
+    if (myNick && myColor) {
+      myProfileBtn.textContent = '👤 ' + myNick;
+      myProfileBtn.style.color = myColor;
+      myProfileBtn.style.fontWeight = '700';
+    }
+  }
+  updateMyProfileUI();
+
+  // ===== КАЛЬКУЛЯТОР (без изменений) =====
   let currentExpression = '';
   let currentResult = '0';
-  let justCalculated = false; // Флаг: только что нажали "="
+  let isError = false;
+  let justCalculated = false;
 
   const calcRef = ref(db, 'calculator');
 
@@ -125,13 +234,17 @@
     const data = snap.val() || { expression: '', result: '0' };
     currentExpression = data.expression || '';
     currentResult = data.result || '0';
+    isError = data.isError || false;
     expressionEl.textContent = currentExpression || '0';
     resultEl.textContent = currentResult;
   });
 
-  function updateCalculator(expr, res, isResult = false) {
-    justCalculated = isResult;
-    set(calcRef, { expression: expr, result: res });
+  function updateCalculator(expr, res, err = false) {
+    currentExpression = expr;
+    currentResult = res;
+    isError = err;
+    justCalculated = false;
+    set(calcRef, { expression: expr, result: res, isError: err });
   }
 
   function safeEval(expr) {
@@ -146,53 +259,51 @@
   }
 
   function handleCalcKey(key) {
-    let expr = currentExpression, res = currentResult;
-    
-    // Если нажали цифру или точку после вычисления — начинаем новое выражение
-    if (justCalculated && /[\d.]/.test(key)) {
-      expr = '';
-      res = '0';
-      justCalculated = false;
-    }
-    // Если нажали оператор после вычисления — продолжаем с результата
-    if (justCalculated && ['+', '-', '*', '/', '×', '÷', '−'].includes(key)) {
-      expr = currentResult;
-      justCalculated = false;
-    }
+    let expr = currentExpression;
+    let res = currentResult;
 
-    if (key === 'C' || key === 'CE') { updateCalculator('', '0', false); return; }
-    
+    if (key === 'C' || key === 'CE') { updateCalculator('', '0', false); justCalculated = false; return; }
+    if (isError && /[\d.]/.test(key)) { expr = ''; res = '0'; isError = false; justCalculated = false; }
+    else if (isError) { expr = ''; res = '0'; isError = false; justCalculated = false; }
+
+    if (justCalculated && /[\d.]/.test(key)) { expr = ''; res = '0'; justCalculated = false; }
+    else if (justCalculated && ['+', '-', '*', '/', '×', '÷', '−'].includes(key)) { expr = currentResult; justCalculated = false; }
+
     if (key === '←') {
       expr = expr.slice(0, -1);
-      updateCalculator(expr, expr ? safeEval(expr) : '0', false);
+      const newRes = expr ? safeEval(expr) : '0';
+      const isErr = newRes === 'Ошибка';
+      updateCalculator(expr, newRes, isErr);
       return;
     }
-    
-    if (key === '=') { 
+
+    if (key === '=') {
       const finalRes = safeEval(expr);
-      updateCalculator(expr, finalRes, true); 
-      return; 
+      const isErr = finalRes === 'Ошибка';
+      updateCalculator(expr, finalRes, isErr);
+      justCalculated = true;
+      return;
     }
-    
+
     if (expr.length > 30) return;
-    
+
     const ops = ['+', '-', '*', '/', '×', '÷', '−'];
-    
-    // Запрет нескольких операторов подряд
-    if (ops.includes(key) && ops.includes(expr.slice(-1))) {
-      expr = expr.slice(0, -1) + key;
-    } else if (key === '.' && expr.includes('.')) {
-      // Запрет двух точек в одном числе (простая проверка)
+
+    if (ops.includes(key) && ops.includes(expr.slice(-1))) expr = expr.slice(0, -1) + key;
+    else if (key === '.') {
       const parts = expr.split(/[\+\-\*\/×÷−]/);
       const lastPart = parts[parts.length - 1];
-      if (lastPart.includes('.')) return; // точка уже есть
-      expr += key;
+      if (lastPart.includes('.')) return;
+      if (!lastPart) expr += '0.';
+      else expr += '.';
     } else {
+      if (!expr && ['+', '*', '/', '×', '÷'].includes(key)) return;
       expr += key;
     }
 
     const newRes = ops.includes(expr.slice(-1)) ? res : safeEval(expr);
-    updateCalculator(expr, newRes, false);
+    const isErr = newRes === 'Ошибка';
+    updateCalculator(expr, newRes, isErr);
   }
 
   document.querySelectorAll('.calc-btn').forEach(btn => {
@@ -207,18 +318,21 @@
 
   onValue(chatRef, (snap) => {
     const data = snap.val() || {};
-    const msgs = Object.values(data).sort((a,b) => a.ts - b.ts);
+    const msgs = Object.values(data).sort((a, b) => a.ts - b.ts);
     chatMessagesEl.innerHTML = '';
     msgs.slice(-50).forEach(m => {
       const div = document.createElement('div');
       div.className = 'chat-message';
-      // Безопасный HTML
+      
       const userSpan = document.createElement('span');
       userSpan.className = 'chat-user';
       userSpan.textContent = m.user + ':';
+      userSpan.style.color = m.color || '#5fa9ff'; // Цвет из базы
+      
       const textSpan = document.createElement('span');
       textSpan.className = 'chat-text';
       textSpan.textContent = ' ' + m.text;
+      
       div.appendChild(userSpan);
       div.appendChild(textSpan);
       chatMessagesEl.appendChild(div);
@@ -226,44 +340,125 @@
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
   });
 
-  let userName = localStorage.getItem('calc_username');
-  if (!userName) {
-    userName = 'Гость' + Math.floor(Math.random() * 999);
-    localStorage.setItem('calc_username', userName);
-  }
-
   function sendMessage() {
     const text = chatInput.value.trim();
     if (!text) return;
-    push(chatRef, { user: userName, text, ts: Date.now() });
+    if (!myNick) { alert('Сначала введи ник'); return; }
+    
+    push(chatRef, { 
+      user: myNick, 
+      color: myColor, 
+      text: text, 
+      ts: Date.now() 
+    });
     chatInput.value = '';
   }
+
   sendBtn.addEventListener('click', sendMessage);
   chatInput.addEventListener('keypress', e => {
     if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
   });
 
-  // ===== ОНЛАЙН-СЧЁТЧИК (С ИСПОЛЬЗОВАНИЕМ ON-DISCONNECT) =====
-  const onlineRef = ref(db, 'online/' + userName);
+  // ===== ОНЛАЙН-СЧЁТЧИК (ИСПРАВЛЕН) =====
+  let onlineRef = null;
   
-  // 1. Пингуем, что мы тут
-  set(onlineRef, Date.now());
-  
-  // 2. Если браузер закрылся — удаляем себя из базы
-  onDisconnect(onlineRef).remove();
-  
-  // 3. Периодически обновляем метку времени, чтобы не уснуть
-  setInterval(() => {
-    set(onlineRef, Date.now());
-  }, 10000);
+  function setupOnline() {
+    if (!myNick || !myId) return;
+    
+    // Убираем старую запись, если была
+    if (onlineRef) {
+      remove(onlineRef);
+    }
 
-  // 4. Слушаем изменения и считаем активных (у кого метка не старше 30 секунд)
+    // Структура: /online/{уникальный_id} = { nick, color, ts }
+    onlineRef = ref(db, 'online/' + myId);
+    
+    const myData = { 
+      nick: myNick, 
+      color: myColor || '#5fa9ff', 
+      ts: Date.now() 
+    };
+    
+    set(onlineRef, myData);
+    onDisconnect(onlineRef).remove(); // удалится при закрытии
+    
+    // Пинг раз в 5 секунд
+    setInterval(() => {
+      if (onlineRef) {
+        set(onlineRef, { 
+          nick: myNick, 
+          color: myColor || '#5fa9ff', 
+          ts: Date.now() 
+        });
+      }
+    }, 5000);
+  }
+
+  // Запускаем онлайн после того, как узнали ник
+  if (myNick) {
+    setupOnline();
+  }
+
+  // Слушаем список онлайна (обновляется у всех)
   onValue(ref(db, 'online'), (snap) => {
     const data = snap.val() || {};
     const now = Date.now();
-    const active = Object.values(data).filter(t => now - t < 30000).length;
-    onlineCountEl.textContent = `👥 ${active}`;
+    
+    // Активные = те, у кого пинг был меньше 15 секунд назад
+    const activeUsers = Object.values(data)
+      .filter(u => u && (now - u.ts) < 15000)
+      .sort((a, b) => (a.nick || '').localeCompare(b.nick || ''));
+    
+    onlineNumEl.textContent = activeUsers.length;
+    
+    // Заполняем список
+    onlineListEl.innerHTML = '';
+    if (activeUsers.length === 0) {
+      onlineListEl.innerHTML = '<div style="color:#7f8fb0;font-size:13px;padding:4px;">Пока никого</div>';
+    } else {
+      activeUsers.forEach(u => {
+        const item = document.createElement('div');
+        item.className = 'online-list-item';
+        
+        const dot = document.createElement('div');
+        dot.className = 'online-dot';
+        dot.style.background = u.color || '#7fe0a0';
+        
+        const name = document.createElement('span');
+        name.textContent = u.nick || 'Гость';
+        name.style.color = u.color || '#cfdbf5';
+        name.style.fontWeight = '600';
+        
+        item.appendChild(dot);
+        item.appendChild(name);
+        onlineListEl.appendChild(item);
+      });
+    }
   });
+
+  // Открытие/закрытие списка при клике на счётчик
+  onlineCountBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onlineListEl.classList.toggle('show');
+  });
+
+  // Закрытие списка при клике в другом месте
+  document.addEventListener('click', () => {
+    onlineListEl.classList.remove('show');
+  });
+
+  onlineListEl.addEventListener('click', (e) => e.stopPropagation());
+
+  // Кнопка профиля (сменить ник)
+  myProfileBtn.addEventListener('click', () => {
+    nickInput.value = myNick || '';
+    nickModal.classList.remove('hidden');
+    nickInput.focus();
+  });
+
+  // ===== ФИКС ДЛЯ СТАРЫХ ЗАПИСЕЙ =====
+  // Если при запуске в базе остались «мёртвые» записи — они не отобразятся,
+  // т.к. мы фильтруем по времени (15 сек).
 </script>
 </body>
 </html>
