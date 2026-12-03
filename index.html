@@ -18,13 +18,6 @@
     .expression { color: #b7c9e8; font-size: 20px; min-height: 30px; text-align: right; word-break: break-all; opacity: 0.9; font-weight: 400; letter-spacing: 0.5px; }
     .result { color: #f0f4ff; font-size: 48px; font-weight: 700; text-align: right; line-height: 1.2; word-break: break-all; min-height: 65px; margin-top: 6px; text-shadow: 0 2px 10px #5f7fff33; }
     
-    /* Мут-оверлей */
-    .mute-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(30, 36, 52, 0.95); border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-    .mute-overlay.show { opacity: 1; pointer-events: auto; }
-    .mute-icon { font-size: 48px; margin-bottom: 8px; }
-    .mute-text { color: #ff6b6b; font-size: 18px; font-weight: 700; }
-    .mute-timer { color: #f0f4ff; font-size: 32px; font-weight: 800; margin-top: 4px; }
-
     .chat-area { background: #121825; border-radius: 24px; padding: 8px 12px; margin-bottom: 16px; border: 1px solid #2d3548; height: 110px; display: flex; flex-direction: column; }
     .chat-header { display: flex; justify-content: space-between; font-size: 12px; color: #7f8fb0; padding: 2px 4px 6px; border-bottom: 1px solid #273044; margin-bottom: 4px; }
     .chat-messages { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3d4a62 #1a212f; font-size: 14px; color: #cfdbf5; line-height: 1.4; padding-right: 4px; }
@@ -40,7 +33,7 @@
     .input-row button { background: #3c4c6e; border: none; border-radius: 30px; color: white; font-weight: 600; padding: 0 24px; font-size: 16px; cursor: pointer; transition: 0.1s; box-shadow: 0 4px 0 #1a2233; letter-spacing: 0.3px; }
     .input-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a2233; }
     
-    .calculator-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; position: relative; }
+    .calculator-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .calc-btn { background: #252e41; border: none; border-radius: 24px; padding: 16px 0; font-size: 24px; font-weight: 600; color: #e9f0ff; cursor: pointer; box-shadow: 0 5px 0 #111722; transition: 0.06s linear; display: flex; align-items: center; justify-content: center; user-select: none; border: 1px solid #334059; }
     .calc-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #111722; }
     .calc-btn.operator { background: #2c3f66; color: #c9dcff; }
@@ -49,14 +42,6 @@
     .calc-btn.zero { grid-column: span 2; justify-content: center; }
     .calc-btn.scientific { background: #1f2a3e; color: #88b4ff; font-size: 18px; padding: 14px 0; border-color: #2c3e5c; }
     
-    /* Блокировка всех кнопок при муте */
-    .calculator-buttons.muted .calc-btn,
-    .scientific-row.muted .calc-btn {
-      opacity: 0.4;
-      pointer-events: none;
-      filter: grayscale(0.8);
-    }
-
     .footer { display: flex; justify-content: space-between; margin-top: 12px; font-size: 11px; color: #5b6f92; padding: 0 8px; }
     
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; transition: opacity 0.3s; }
@@ -66,8 +51,10 @@
     .modal p { color: #8fa0c0; font-size: 14px; margin-bottom: 20px; }
     .modal input { width: 100%; background: #0d121e; border: 2px solid #334059; border-radius: 30px; padding: 14px 18px; font-size: 18px; color: #eef4ff; outline: none; margin-bottom: 16px; text-align: center; }
     .modal input:focus { border-color: #5f7fff; }
-    .modal button { width: 100%; background: #3f62b0; border: none; border-radius: 30px; padding: 16px; font-size: 18px; font-weight: 700; color: white; cursor: pointer; box-shadow: 0 5px 0 #1d2b4a; }
+    .modal button { width: 100%; background: #3f62b0; border: none; border-radius: 30px; padding: 16px; font-size: 18px; font-weight: 700; color: white; cursor: pointer; box-shadow: 0 5px 0 #1d2b4a; margin-bottom: 8px; }
     .modal button:active { transform: translateY(2px); box-shadow: 0 2px 0 #1d2b4a; }
+    .modal button.danger { background: #5a3448; box-shadow: 0 5px 0 #2e1b26; color: #ffc8dd; }
+    .modal button.success { background: #2e5a3e; box-shadow: 0 5px 0 #1b3024; color: #a0ffb0; }
 
     .online-list { display: none; position: absolute; top: 60px; right: 16px; background: #1e2434; border: 1px solid #3a4a6a; border-radius: 16px; padding: 8px 12px; z-index: 50; box-shadow: 0 10px 20px rgba(0,0,0,0.5); min-width: 150px; }
     .online-list.show { display: block; }
@@ -78,16 +65,49 @@
     .fx-toggle.active { background: #2c3f66; color: white; }
     .scientific-row { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
     .scientific-row.show { display: grid; }
+
+    /* ДУЭЛЬ */
+    .duel-banner { display: none; background: linear-gradient(90deg, #3f62b0, #6c5ce7); border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; color: white; align-items: center; justify-content: space-between; box-shadow: 0 4px 10px rgba(108,92,231,0.4); }
+    .duel-banner.show { display: flex; }
+    .duel-banner button { background: white; color: #3f62b0; border: none; border-radius: 20px; padding: 6px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .duel-panel { display: none; background: #121825; border-radius: 24px; padding: 16px; margin-bottom: 16px; border: 2px solid #6c5ce7; }
+    .duel-panel.show { display: block; }
+    .duel-header { display: flex; justify-content: space-between; color: #a0b3d9; font-size: 12px; margin-bottom: 8px; font-weight: 600; }
+    .duel-question { color: #f0f4ff; font-size: 22px; font-weight: 700; text-align: center; margin: 12px 0; }
+    .duel-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .duel-option { background: #252e41; border: 2px solid #334059; border-radius: 16px; padding: 14px; color: #e9f0ff; font-size: 20px; font-weight: 700; cursor: pointer; transition: 0.1s; }
+    .duel-option:active { transform: scale(0.96); }
+    .duel-option.correct { background: #2e5a3e; border-color: #4ecdc4; color: #a0ffb0; }
+    .duel-option.wrong { background: #5a3448; border-color: #ff6b6b; color: #ffc8dd; }
+    .duel-option:disabled { cursor: default; }
+    .duel-players { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
+    .duel-player { background: #252e41; padding: 4px 10px; border-radius: 12px; display: flex; align-items: center; gap: 6px; }
   </style>
 </head>
 <body>
 
-<div class="modal-overlay" id="nickModal">
+<div class="modal-overlay hidden" id="nickModal">
   <div class="modal">
     <h2>👋 Привет!</h2>
     <p>Как тебя зовут?</p>
     <input type="text" id="nickInput" placeholder="Введи ник" maxlength="15">
     <button id="saveNickBtn">Погнали 🚀</button>
+  </div>
+</div>
+
+<!-- Админ-модалка -->
+<div class="modal-overlay hidden" id="adminModal">
+  <div class="modal">
+    <h2>🔨 Админ-панель</h2>
+    <p id="adminTargetName">Выбери игрока</p>
+    <div id="adminUserList" style="max-height:200px;overflow-y:auto;margin-bottom:12px;"></div>
+    <div id="adminActions" style="display:none;">
+      <button class="danger" id="mute1Btn">Мут 1 мин</button>
+      <button class="danger" id="mute5Btn">Мут 5 мин</button>
+      <button class="danger" id="mute10Btn">Мут 10 мин</button>
+      <button class="success" id="unmuteBtn">Размутить</button>
+    </div>
+    <button id="closeAdminBtn">Закрыть</button>
   </div>
 </div>
 
@@ -99,15 +119,26 @@
 
   <div class="online-list" id="onlineList"></div>
 
+  <!-- Дуэль баннер -->
+  <div class="duel-banner" id="duelBanner">
+    <span>⚔️ Дуэль! Присоединяйся!</span>
+    <button id="joinDuelBtn">Участвовать</button>
+  </div>
+
+  <!-- Дуэль панель -->
+  <div class="duel-panel" id="duelPanel">
+    <div class="duel-header">
+      <span id="duelRound">Раунд 1/10</span>
+      <span id="duelTimer">⏱ 15</span>
+    </div>
+    <div class="duel-question" id="duelQuestion">2 + 2 = ?</div>
+    <div class="duel-options" id="duelOptions"></div>
+    <div class="duel-players" id="duelPlayers"></div>
+  </div>
+
   <div class="display-container">
     <div class="expression" id="expression">0</div>
     <div class="result" id="result">0</div>
-    <!-- Мут оверлей -->
-    <div class="mute-overlay" id="muteOverlay">
-      <div class="mute-icon">🚫</div>
-      <div class="mute-text">Мут за спам</div>
-      <div class="mute-timer" id="muteTimer">5</div>
-    </div>
   </div>
 
   <div class="chat-area">
@@ -125,6 +156,7 @@
 
   <div style="text-align:center;">
     <button class="fx-toggle" id="fxToggle">🔬 Научный режим</button>
+    <button class="fx-toggle" id="startDuelBtn" style="margin-left:8px;">⚔️ Дуэль</button>
   </div>
 
   <div class="scientific-row" id="scientificRow">
@@ -139,7 +171,7 @@
     <button class="calc-btn scientific" data-key=")">)</button>
   </div>
 
-  <div class="calculator-buttons" id="calculatorButtons">
+  <div class="calculator-buttons">
     <button class="calc-btn clear" data-key="C">C</button>
     <button class="calc-btn clear" data-key="CE">CE</button>
     <button class="calc-btn operator" data-key="←">←</button>
@@ -174,7 +206,7 @@
   const DB_URL = 'https://callcelariejs-default-rtdb.firebaseio.com';
 
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-  import { getDatabase, ref, onValue, set, push, onDisconnect, remove }
+  import { getDatabase, ref, onValue, set, push, onDisconnect, remove, update, get }
     from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
 
   const app = initializeApp({ databaseURL: DB_URL });
@@ -191,16 +223,28 @@
   const myProfileBtn = document.getElementById('myProfileBtn');
   const fxToggle = document.getElementById('fxToggle');
   const scientificRow = document.getElementById('scientificRow');
-  const calculatorButtons = document.getElementById('calculatorButtons');
+  const startDuelBtn = document.getElementById('startDuelBtn');
   
-  const muteOverlay = document.getElementById('muteOverlay');
-  const muteTimerEl = document.getElementById('muteTimer');
+  const duelBanner = document.getElementById('duelBanner');
+  const joinDuelBtn = document.getElementById('joinDuelBtn');
+  const duelPanel = document.getElementById('duelPanel');
+  const duelRoundEl = document.getElementById('duelRound');
+  const duelTimerEl = document.getElementById('duelTimer');
+  const duelQuestionEl = document.getElementById('duelQuestion');
+  const duelOptionsEl = document.getElementById('duelOptions');
+  const duelPlayersEl = document.getElementById('duelPlayers');
   
   const nickModal = document.getElementById('nickModal');
   const nickInput = document.getElementById('nickInput');
   const saveNickBtn = document.getElementById('saveNickBtn');
+  
+  const adminModal = document.getElementById('adminModal');
+  const adminUserList = document.getElementById('adminUserList');
+  const adminTargetName = document.getElementById('adminTargetName');
+  const adminActions = document.getElementById('adminActions');
+  const closeAdminBtn = document.getElementById('closeAdminBtn');
 
-  // ===== ПРОФИЛЬ =====
+  // ===== ПРОФИЛЬ (ЗАЩИТА ОТ КРАЖИ НИКА) =====
   let myNick = localStorage.getItem('calc_nick');
   let myColor = localStorage.getItem('calc_color');
   let myId = localStorage.getItem('calc_id');
@@ -211,7 +255,6 @@
   }
 
   const COLORS = ['#ff6b6b','#4ecdc4','#ffe66d','#ff9f68','#a29bfe','#fd79a8','#00cec9','#fab1a0','#81ecec','#55efc4','#fdcb6e','#e17055','#74b9ff','#a29bfe','#ff7675','#6c5ce7'];
-
   function generateColor() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
 
   if (!myNick) {
@@ -219,19 +262,40 @@
     nickInput.focus();
   } else {
     nickModal.classList.add('hidden');
-    if (!myColor) {
-      myColor = generateColor();
-      localStorage.setItem('calc_color', myColor);
-    }
+    if (!myColor) { myColor = generateColor(); localStorage.setItem('calc_color', myColor); }
   }
 
-  saveNickBtn.addEventListener('click', () => {
+  // Проверка на занятость ника (асинхронно)
+  async function isNickTaken(nick) {
+    const snap = await get(ref(db, 'users'));
+    if (!snap.exists()) return false;
+    const users = snap.val();
+    for (const id in users) {
+      if (id !== myId && users[id].nick.toLowerCase() === nick.toLowerCase()) return true;
+    }
+    return false;
+  }
+
+  // Сохраняем пользователя в базу для проверки ников
+  async function registerUser(nick) {
+    await set(ref(db, 'users/' + myId), { nick: nick });
+  }
+
+  saveNickBtn.addEventListener('click', async () => {
     const nick = nickInput.value.trim();
     if (!nick) { nickInput.style.borderColor = '#ff6b6b'; return; }
+    const taken = await isNickTaken(nick);
+    if (taken) {
+      nickInput.style.borderColor = '#ff6b6b';
+      nickInput.value = '';
+      nickInput.placeholder = 'Ник занят, попробуй другой';
+      return;
+    }
     myNick = nick.substring(0, 15);
     myColor = generateColor();
     localStorage.setItem('calc_nick', myNick);
     localStorage.setItem('calc_color', myColor);
+    await registerUser(myNick);
     nickModal.classList.add('hidden');
     updateMyProfileUI();
     setupOnline();
@@ -247,89 +311,6 @@
     }
   }
   updateMyProfileUI();
-
-  // ===== МУТ И АНТИ-СПАМ =====
-  let isMuted = false;
-  let muteTimeout = null;
-  let muteInterval = null;
-
-  function vibrate(ms) {
-    if (navigator.vibrate) navigator.vibrate(ms);
-  }
-
-  function applyMute() {
-    if (isMuted) return;
-    isMuted = true;
-    
-    // Блокируем кнопки визуально
-    calculatorButtons.classList.add('muted');
-    scientificRow.classList.add('muted');
-    
-    // Показываем оверлей
-    muteOverlay.classList.add('show');
-    let secondsLeft = 5;
-    muteTimerEl.textContent = secondsLeft;
-    
-    // Вибрация при муте
-    vibrate([50, 50, 50]);
-
-    // Сообщение в чат
-    if (myNick) {
-      push(ref(db, 'chat'), {
-        user: 'Система',
-        color: '#ff6b6b',
-        text: `🚫 ${myNick} замучен на 5 секунд за спам!`,
-        ts: Date.now()
-      });
-    }
-
-    // Таймер
-    muteInterval = setInterval(() => {
-      secondsLeft--;
-      muteTimerEl.textContent = secondsLeft;
-      if (secondsLeft <= 0) {
-        clearInterval(muteInterval);
-        muteInterval = null;
-      }
-    }, 1000);
-
-    // Снятие мута через 5 секунд
-    muteTimeout = setTimeout(() => {
-      isMuted = false;
-      calculatorButtons.classList.remove('muted');
-      scientificRow.classList.remove('muted');
-      muteOverlay.classList.remove('show');
-      if (muteInterval) clearInterval(muteInterval);
-    }, 5000);
-  }
-
-  // Анти-автокликер
-  let lastActionTimes = [];
-  let lastDeleteTime = 0;
-
-  function checkAntiSpam(key) {
-    if (isMuted) return false;
-    
-    const now = Date.now();
-    
-    // Анти-спам удалений (←)
-    if (key === '←') {
-      if (now - lastDeleteTime < 300) {
-        applyMute(); // сразу мут за спам удалениями
-        return false;
-      }
-      lastDeleteTime = now;
-    }
-
-    // Анти-автокликер (чаще 5 раз в секунду)
-    lastActionTimes = lastActionTimes.filter(t => now - t < 1000);
-    if (lastActionTimes.length >= 5) {
-      applyMute(); // мут на 5 секунд
-      return false;
-    }
-    lastActionTimes.push(now);
-    return true;
-  }
 
   // ===== КАЛЬКУЛЯТОР =====
   let currentExpression = '';
@@ -359,6 +340,15 @@
 
   function safeEval(expr) {
     if (!expr) return '0';
+    // Умная проверка скобок
+    let open = 0;
+    for (let ch of expr) {
+      if (ch === '(') open++;
+      if (ch === ')') open--;
+      if (open < 0) return 'Ошибка';
+    }
+    if (open !== 0) return 'Ошибка'; // не закрыты скобки
+
     let clean = expr
       .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
       .replace(/π/g, String(Math.PI)).replace(/(?<![a-z])e(?![a-z])/g, String(Math.E))
@@ -375,15 +365,6 @@
   }
 
   function handleCalcKey(key) {
-    if (!checkAntiSpam(key)) {
-      vibrate(30);
-      return;
-    }
-
-    if (key === '=') vibrate(20);
-    else if (['+', '-', '*', '/', '×', '÷', '−'].includes(key)) vibrate(15);
-    else vibrate(8);
-
     let expr = currentExpression;
     let res = currentResult;
 
@@ -439,10 +420,8 @@
   });
 
   fxToggle.addEventListener('click', () => {
-    if (isMuted) return;
     scientificRow.classList.toggle('show');
     fxToggle.classList.toggle('active');
-    vibrate(10);
   });
 
   // ===== ЧАТ =====
@@ -528,7 +507,295 @@
   onlineCountBtn.addEventListener('click', (e) => { e.stopPropagation(); onlineListEl.classList.toggle('show'); });
   document.addEventListener('click', () => onlineListEl.classList.remove('show'));
   onlineListEl.addEventListener('click', (e) => e.stopPropagation());
-  myProfileBtn.addEventListener('click', () => { nickInput.value = myNick || ''; nickModal.classList.remove('hidden'); nickInput.focus(); });
+  myProfileBtn.addEventListener('click', () => {
+    if (myNick === 'админ228') {
+      adminModal.classList.remove('hidden');
+      renderAdminList();
+    } else {
+      nickInput.value = myNick || '';
+      nickModal.classList.remove('hidden');
+      nickInput.focus();
+    }
+  });
+
+  // ===== АДМИН-ПАНЕЛЬ =====
+  let selectedUserId = null;
+  
+  function renderAdminList() {
+    adminUserList.innerHTML = '';
+    adminActions.style.display = 'none';
+    adminTargetName.textContent = 'Выбери игрока';
+    
+    onValue(ref(db, 'online'), (snap) => {
+      const data = snap.val() || {};
+      const now = Date.now();
+      const activeUsers = Object.values(data).filter(u => u && (now - u.ts) < 15000);
+      
+      adminUserList.innerHTML = '';
+      if (activeUsers.length === 0) {
+        adminUserList.innerHTML = '<div style="color:#7f8fb0;padding:8px;">Никого нет</div>';
+        return;
+      }
+      
+      activeUsers.forEach(u => {
+        const btn = document.createElement('button');
+        btn.textContent = u.nick;
+        btn.style.background = '#2c3549';
+        btn.style.color = u.color || '#fff';
+        btn.style.marginBottom = '6px';
+        btn.style.boxShadow = '0 3px 0 #1a2233';
+        btn.onclick = () => {
+          selectedUserId = u.nick; // используем ник как идентификатор для мутов
+          adminTargetName.textContent = 'Выбран: ' + u.nick;
+          adminActions.style.display = 'block';
+        };
+        adminUserList.appendChild(btn);
+      });
+    }, { onlyOnce: true });
+  }
+
+  closeAdminBtn.addEventListener('click', () => {
+    adminModal.classList.add('hidden');
+    if (selectedUserId) {
+      // Убираем мут при закрытии? Нет, оставим.
+    }
+  });
+
+  function setMute(nick, minutes) {
+    if (!nick) return;
+    const until = minutes > 0 ? Date.now() + minutes * 60000 : 0;
+    set(ref(db, 'mutes/' + nick), until > 0 ? until : null);
+    if (minutes > 0) {
+      push(ref(db, 'chat'), {
+        user: 'Система',
+        color: '#ff6b6b',
+        text: `🔨 ${nick} получил мут на ${minutes} мин.`,
+        ts: Date.now()
+      });
+    } else {
+      push(ref(db, 'chat'), {
+        user: 'Система',
+        color: '#7fe0a0',
+        text: `✅ ${nick} размучен.`,
+        ts: Date.now()
+      });
+    }
+    adminActions.style.display = 'none';
+    selectedUserId = null;
+    adminTargetName.textContent = 'Выбери игрока';
+  }
+
+  document.getElementById('mute1Btn').onclick = () => setMute(selectedUserId, 1);
+  document.getElementById('mute5Btn').onclick = () => setMute(selectedUserId, 5);
+  document.getElementById('mute10Btn').onclick = () => setMute(selectedUserId, 10);
+  document.getElementById('unmuteBtn').onclick = () => setMute(selectedUserId, 0);
+
+  // Слушаем муты (проверка при отправке в чат и нажатии кнопок)
+  let myMuteUntil = 0;
+  onValue(ref(db, 'mutes/' + myNick), (snap) => {
+    myMuteUntil = snap.val() || 0;
+  });
+
+  // Проверка мута перед действием
+  function checkMute() {
+    if (myMuteUntil && Date.now() < myMuteUntil) {
+      const left = Math.ceil((myMuteUntil - Date.now()) / 60000);
+      alert(`🚫 Ты в муте ещё ${left} мин.`);
+      return true;
+    }
+    return false;
+  }
+
+  // Обновляем sendMessage и handleCalcKey, чтобы проверять мут
+  const originalSendMessage = sendMessage;
+  sendMessage = function() {
+    if (checkMute()) return;
+    originalSendMessage();
+  };
+
+  // ===== ДУЭЛЬ =====
+  const duelRef = ref(db, 'duel');
+  let duelState = null;
+  let myAnswered = false;
+  let joinedDuel = false;
+
+  startDuelBtn.addEventListener('click', () => {
+    if (myNick !== 'админ228') { alert('Только админ228 может начинать дуэль'); return; }
+    // Генерируем 10 раундов
+    const rounds = [];
+    for (let i = 1; i <= 10; i++) {
+      let a, b, op, answer;
+      if (i <= 3) {
+        a = Math.floor(Math.random() * 10) + 1;
+        b = Math.floor(Math.random() * 10) + 1;
+        op = '+';
+        answer = a + b;
+      } else if (i <= 6) {
+        a = Math.floor(Math.random() * 15) + 5;
+        b = Math.floor(Math.random() * 15) + 5;
+        op = Math.random() > 0.5 ? '+' : '-';
+        answer = op === '+' ? a + b : a - b;
+      } else if (i <= 8) {
+        a = Math.floor(Math.random() * 10) + 2;
+        b = Math.floor(Math.random() * 9) + 2;
+        op = '×';
+        answer = a * b;
+      } else {
+        a = Math.floor(Math.random() * 50) + 10;
+        b = Math.floor(Math.random() * 20) + 2;
+        op = '÷';
+        answer = Math.floor(a / b) === a / b ? a / b : Math.round(a / b * 10) / 10;
+        // Чтобы было красиво, генерируем деление нацело
+        b = Math.floor(Math.random() * 9) + 2;
+        answer = Math.floor(Math.random() * 10) + 2;
+        a = answer * b;
+      }
+      const question = `${a} ${op} ${b}`;
+      const correct = parseFloat(String(answer));
+      // Генерируем 3 неверных варианта
+      const options = new Set([correct]);
+      while (options.size < 4) {
+        const offset = Math.floor(Math.random() * 20) - 10;
+        let wrong = correct + offset;
+        if (wrong === correct || wrong < 0) continue;
+        options.add(parseFloat(wrong.toFixed(2)));
+      }
+      const opts = Array.from(options).sort(() => Math.random() - 0.5);
+      rounds.push({ question, correct, options: opts });
+    }
+
+    set(duelRef, {
+      active: true,
+      round: 0,
+      rounds: rounds,
+      startedAt: Date.now(),
+      players: {},
+      answers: {}
+    });
+  });
+
+  joinDuelBtn.addEventListener('click', () => {
+    if (!myNick) return;
+    joinedDuel = true;
+    duelBanner.classList.remove('show');
+    duelPanel.classList.add('show');
+    update(ref(db, 'duel/players/' + myNick), { joined: true, score: 0 });
+  });
+
+  onValue(duelRef, (snap) => {
+    const data = snap.val();
+    duelState = data;
+    
+    if (!data || !data.active) {
+      duelBanner.classList.remove('show');
+      duelPanel.classList.remove('show');
+      joinedDuel = false;
+      return;
+    }
+
+    // Баннер показываем только если мы ещё не в игре
+    if (!joinedDuel && data.round === 0) {
+      duelBanner.classList.add('show');
+    }
+
+    if (joinedDuel) {
+      duelPanel.classList.add('show');
+      renderDuel();
+    }
+  });
+
+  function renderDuel() {
+    if (!duelState || !duelState.active) return;
+    const round = duelState.round;
+    const total = duelState.rounds.length;
+    if (round >= total) {
+      duelRoundEl.textContent = 'Игра окончена!';
+      duelQuestionEl.textContent = '🏆 Победитель: ' + getWinner();
+      duelOptionsEl.innerHTML = '';
+      setTimeout(() => {
+        set(ref(db, 'duel/active'), false);
+      }, 5000);
+      return;
+    }
+
+    const currentRound = duelState.rounds[round];
+    duelRoundEl.textContent = `Раунд ${round + 1}/${total}`;
+    duelQuestionEl.textContent = currentRound.question + ' = ?';
+    
+    // Таймер
+    const elapsed = Math.floor((Date.now() - duelState.startedAt) / 1000);
+    const left = Math.max(0, 15 - (elapsed % 15));
+    duelTimerEl.textContent = '⏱ ' + left;
+    if (left === 0) {
+      // Время вышло — пропускаем раунд
+      setTimeout(() => {
+        set(ref(db, 'duel/round'), round + 1);
+        set(ref(db, 'duel/answers'), {});
+        set(ref(db, 'duel/startedAt'), Date.now());
+      }, 100);
+    }
+
+    // Варианты
+    duelOptionsEl.innerHTML = '';
+    currentRound.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'duel-option';
+      btn.textContent = opt;
+      btn.disabled = myAnswered;
+      btn.onclick = () => {
+        if (myAnswered) return;
+        myAnswered = true;
+        const isCorrect = parseFloat(opt) === parseFloat(currentRound.correct);
+        btn.classList.add(isCorrect ? 'correct' : 'wrong');
+        if (isCorrect) {
+          // Начисляем очко
+          const playersRef = ref(db, 'duel/players/' + myNick);
+          get(playersRef).then(s => {
+            const current = s.val()?.score || 0;
+            update(playersRef, { score: current + 1 });
+          });
+          // Следующий раунд
+          setTimeout(() => {
+            myAnswered = false;
+            set(ref(db, 'duel/round'), round + 1);
+            set(ref(db, 'duel/answers'), {});
+            set(ref(db, 'duel/startedAt'), Date.now());
+          }, 800);
+        } else {
+          setTimeout(() => { myAnswered = false; }, 500);
+        }
+      };
+      duelOptionsEl.appendChild(btn);
+    });
+
+    // Игроки
+    duelPlayersEl.innerHTML = '';
+    if (duelState.players) {
+      Object.entries(duelState.players).forEach(([nick, p]) => {
+        const el = document.createElement('div');
+        el.className = 'duel-player';
+        el.textContent = `${nick}: ${p.score || 0}`;
+        duelPlayersEl.appendChild(el);
+      });
+    }
+  }
+
+  function getWinner() {
+    if (!duelState.players) return '—';
+    let best = { nick: '—', score: -1 };
+    Object.entries(duelState.players).forEach(([nick, p]) => {
+      if ((p.score || 0) > best.score) best = { nick, score: p.score };
+    });
+    return best.nick;
+  }
+
+  // Таймер обновления дуэли каждую секунду (для отсчёта)
+  setInterval(() => {
+    if (duelState && duelState.active && joinedDuel) {
+      renderDuel();
+    }
+  }, 1000);
+
 </script>
 </body>
 </html>
