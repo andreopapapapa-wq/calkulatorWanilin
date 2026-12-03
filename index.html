@@ -14,10 +14,17 @@
     .status span:active { transform: scale(0.95); }
     .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
     
-    .display-container { background: #0f131f; border-radius: 28px; padding: 24px 20px; margin-bottom: 16px; border: 1px solid #303a4e; box-shadow: inset 0 4px 10px #00000066, 0 1px 0 #3a4560; }
+    .display-container { background: #0f131f; border-radius: 28px; padding: 24px 20px; margin-bottom: 16px; border: 1px solid #303a4e; box-shadow: inset 0 4px 10px #00000066, 0 1px 0 #3a4560; position: relative; }
     .expression { color: #b7c9e8; font-size: 20px; min-height: 30px; text-align: right; word-break: break-all; opacity: 0.9; font-weight: 400; letter-spacing: 0.5px; }
     .result { color: #f0f4ff; font-size: 48px; font-weight: 700; text-align: right; line-height: 1.2; word-break: break-all; min-height: 65px; margin-top: 6px; text-shadow: 0 2px 10px #5f7fff33; }
     
+    /* Мут-оверлей */
+    .mute-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(30, 36, 52, 0.95); border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .mute-overlay.show { opacity: 1; pointer-events: auto; }
+    .mute-icon { font-size: 48px; margin-bottom: 8px; }
+    .mute-text { color: #ff6b6b; font-size: 18px; font-weight: 700; }
+    .mute-timer { color: #f0f4ff; font-size: 32px; font-weight: 800; margin-top: 4px; }
+
     .chat-area { background: #121825; border-radius: 24px; padding: 8px 12px; margin-bottom: 16px; border: 1px solid #2d3548; height: 110px; display: flex; flex-direction: column; }
     .chat-header { display: flex; justify-content: space-between; font-size: 12px; color: #7f8fb0; padding: 2px 4px 6px; border-bottom: 1px solid #273044; margin-bottom: 4px; }
     .chat-messages { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3d4a62 #1a212f; font-size: 14px; color: #cfdbf5; line-height: 1.4; padding-right: 4px; }
@@ -33,7 +40,7 @@
     .input-row button { background: #3c4c6e; border: none; border-radius: 30px; color: white; font-weight: 600; padding: 0 24px; font-size: 16px; cursor: pointer; transition: 0.1s; box-shadow: 0 4px 0 #1a2233; letter-spacing: 0.3px; }
     .input-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a2233; }
     
-    .calculator-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .calculator-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; position: relative; }
     .calc-btn { background: #252e41; border: none; border-radius: 24px; padding: 16px 0; font-size: 24px; font-weight: 600; color: #e9f0ff; cursor: pointer; box-shadow: 0 5px 0 #111722; transition: 0.06s linear; display: flex; align-items: center; justify-content: center; user-select: none; border: 1px solid #334059; }
     .calc-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #111722; }
     .calc-btn.operator { background: #2c3f66; color: #c9dcff; }
@@ -42,6 +49,14 @@
     .calc-btn.zero { grid-column: span 2; justify-content: center; }
     .calc-btn.scientific { background: #1f2a3e; color: #88b4ff; font-size: 18px; padding: 14px 0; border-color: #2c3e5c; }
     
+    /* Блокировка всех кнопок при муте */
+    .calculator-buttons.muted .calc-btn,
+    .scientific-row.muted .calc-btn {
+      opacity: 0.4;
+      pointer-events: none;
+      filter: grayscale(0.8);
+    }
+
     .footer { display: flex; justify-content: space-between; margin-top: 12px; font-size: 11px; color: #5b6f92; padding: 0 8px; }
     
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; transition: opacity 0.3s; }
@@ -87,6 +102,12 @@
   <div class="display-container">
     <div class="expression" id="expression">0</div>
     <div class="result" id="result">0</div>
+    <!-- Мут оверлей -->
+    <div class="mute-overlay" id="muteOverlay">
+      <div class="mute-icon">🚫</div>
+      <div class="mute-text">Мут за спам</div>
+      <div class="mute-timer" id="muteTimer">5</div>
+    </div>
   </div>
 
   <div class="chat-area">
@@ -106,7 +127,6 @@
     <button class="fx-toggle" id="fxToggle">🔬 Научный режим</button>
   </div>
 
-  <!-- Научные кнопки -->
   <div class="scientific-row" id="scientificRow">
     <button class="calc-btn scientific" data-key="sin(">sin</button>
     <button class="calc-btn scientific" data-key="cos(">cos</button>
@@ -119,7 +139,7 @@
     <button class="calc-btn scientific" data-key=")">)</button>
   </div>
 
-  <div class="calculator-buttons">
+  <div class="calculator-buttons" id="calculatorButtons">
     <button class="calc-btn clear" data-key="C">C</button>
     <button class="calc-btn clear" data-key="CE">CE</button>
     <button class="calc-btn operator" data-key="←">←</button>
@@ -171,6 +191,10 @@
   const myProfileBtn = document.getElementById('myProfileBtn');
   const fxToggle = document.getElementById('fxToggle');
   const scientificRow = document.getElementById('scientificRow');
+  const calculatorButtons = document.getElementById('calculatorButtons');
+  
+  const muteOverlay = document.getElementById('muteOverlay');
+  const muteTimerEl = document.getElementById('muteTimer');
   
   const nickModal = document.getElementById('nickModal');
   const nickInput = document.getElementById('nickInput');
@@ -224,47 +248,83 @@
   }
   updateMyProfileUI();
 
-  // ===== АНТИ-СПАМ И АНТИ-АВТОКЛИКЕР =====
-  let lastDeleteTime = 0;
-  let lastActionTimes = []; // для анти-автокликера
-  let isSpamBlocked = false;
+  // ===== МУТ И АНТИ-СПАМ =====
+  let isMuted = false;
+  let muteTimeout = null;
+  let muteInterval = null;
 
   function vibrate(ms) {
     if (navigator.vibrate) navigator.vibrate(ms);
   }
 
+  function applyMute() {
+    if (isMuted) return;
+    isMuted = true;
+    
+    // Блокируем кнопки визуально
+    calculatorButtons.classList.add('muted');
+    scientificRow.classList.add('muted');
+    
+    // Показываем оверлей
+    muteOverlay.classList.add('show');
+    let secondsLeft = 5;
+    muteTimerEl.textContent = secondsLeft;
+    
+    // Вибрация при муте
+    vibrate([50, 50, 50]);
+
+    // Сообщение в чат
+    if (myNick) {
+      push(ref(db, 'chat'), {
+        user: 'Система',
+        color: '#ff6b6b',
+        text: `🚫 ${myNick} замучен на 5 секунд за спам!`,
+        ts: Date.now()
+      });
+    }
+
+    // Таймер
+    muteInterval = setInterval(() => {
+      secondsLeft--;
+      muteTimerEl.textContent = secondsLeft;
+      if (secondsLeft <= 0) {
+        clearInterval(muteInterval);
+        muteInterval = null;
+      }
+    }, 1000);
+
+    // Снятие мута через 5 секунд
+    muteTimeout = setTimeout(() => {
+      isMuted = false;
+      calculatorButtons.classList.remove('muted');
+      scientificRow.classList.remove('muted');
+      muteOverlay.classList.remove('show');
+      if (muteInterval) clearInterval(muteInterval);
+    }, 5000);
+  }
+
+  // Анти-автокликер
+  let lastActionTimes = [];
+  let lastDeleteTime = 0;
+
   function checkAntiSpam(key) {
+    if (isMuted) return false;
+    
     const now = Date.now();
     
     // Анти-спам удалений (←)
     if (key === '←') {
       if (now - lastDeleteTime < 300) {
-        // Спам удалением — блокируем
-        if (!isSpamBlocked) {
-          isSpamBlocked = true;
-          setTimeout(() => { isSpamBlocked = false; }, 1000); // блок на 1 сек
-        }
-        return false; // не выполняем
+        applyMute(); // сразу мут за спам удалениями
+        return false;
       }
       lastDeleteTime = now;
     }
 
     // Анти-автокликер (чаще 5 раз в секунду)
     lastActionTimes = lastActionTimes.filter(t => now - t < 1000);
-    if (lastActionTimes.length > 5) {
-      if (!isSpamBlocked) {
-        isSpamBlocked = true;
-        // Отправляем предупреждение в чат
-        if (myNick) {
-          push(ref(db, 'chat'), {
-            user: 'Система',
-            color: '#ff6b6b',
-            text: `⚠️ ${myNick}, не спамь! Подожди немного.`,
-            ts: Date.now()
-          });
-        }
-        setTimeout(() => { isSpamBlocked = false; }, 2000); // блок на 2 сек
-      }
+    if (lastActionTimes.length >= 5) {
+      applyMute(); // мут на 5 секунд
       return false;
     }
     lastActionTimes.push(now);
@@ -307,11 +367,6 @@
       .replace(/cos\(/g, 'Math.cos(')
       .replace(/log\(/g, 'Math.log10(')
       .replace(/\^/g, '**');
-    
-    // Проверка на допустимые символы после замены
-    if (!/^[\d+\-*/().\s]|Math\.|sqrt|sin|cos|log|π|e/.test(clean)) {
-      // Более мягкая проверка: разрешаем только буквы из наших функций
-    }
     try {
       const r = Function('"use strict"; return (' + clean + ')')();
       if (typeof r !== 'number' || !isFinite(r)) return 'Ошибка';
@@ -320,13 +375,11 @@
   }
 
   function handleCalcKey(key) {
-    // Проверка на спам (только для калькулятора, не для научного режима переключения)
     if (!checkAntiSpam(key)) {
-      vibrate(30); // вибрация при блоке
+      vibrate(30);
       return;
     }
 
-    // Вибрация по типу кнопки
     if (key === '=') vibrate(20);
     else if (['+', '-', '*', '/', '×', '÷', '−'].includes(key)) vibrate(15);
     else vibrate(8);
@@ -385,8 +438,8 @@
     });
   });
 
-  // Переключение научного режима
   fxToggle.addEventListener('click', () => {
+    if (isMuted) return;
     scientificRow.classList.toggle('show');
     fxToggle.classList.toggle('active');
     vibrate(10);
