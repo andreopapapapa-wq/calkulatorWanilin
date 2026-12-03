@@ -758,23 +758,29 @@
     });
   });
 
+  // ОБРАБОТЧИК КНОПКИ "УЧАСТВОВАТЬ"
   joinDuelBtn.addEventListener('click', () => {
     if (!myNick) return;
     if (checkMute()) return;
+    
+    // Добавляем себя в базу
+    update(ref(db, 'duel/players/' + myNick), { score: 0 });
     joinedDuel = true;
+    
     joinDuelBtn.disabled = true;
     joinDuelBtn.textContent = 'Вы участвуете';
-    update(ref(db, 'duel/players/' + myNick), { score: 0 });
   });
 
-  // КНОПКА ВЫЙТИ
+  // ОБРАБОТЧИК КНОПКИ "ВЫЙТИ"
   leaveDuelBtn.addEventListener('click', () => {
+    // Удаляем себя из базы
     if (myNick) {
       remove(ref(db, 'duel/players/' + myNick));
     }
     joinedDuel = false;
     switchToMain();
-    // Если после выхода игроков не осталось, сбрасываем дуэль
+    
+    // Проверяем, остались ли игроки. Если нет — сбрасываем дуэль
     get(duelRef).then(snap => {
       const data = snap.val();
       if (data && data.players && Object.keys(data.players).length === 0) {
@@ -796,14 +802,15 @@
       switchToDuel();
       renderLobby();
     } else if (data.phase === 'playing') {
-      if (joinedDuel) {
+      // Если игра началась, но мы не в players — не показываем игру
+      if (data.players && data.players[myNick]) {
         switchToDuel();
         renderGame();
       } else {
         if (isDuelView) switchToMain();
       }
     } else if (data.phase === 'result') {
-      if (joinedDuel) {
+      if (data.players && data.players[myNick]) {
         switchToDuel();
         renderResult();
       }
@@ -838,6 +845,7 @@
     lobbyCountdown.textContent = left;
     duelRoundEl.textContent = 'Лобби';
     
+    // Обновляем состояние кнопок
     if (joinedDuel) {
       joinDuelBtn.disabled = true;
       joinDuelBtn.textContent = 'Вы участвуете';
@@ -847,16 +855,15 @@
     }
     
     lobbyPlayers.innerHTML = '';
-    const playerCount = Object.keys(duelState.players || {}).length;
+    const players = duelState.players || {};
+    const playerCount = Object.keys(players).length;
     
-    if (duelState.players) {
-      Object.keys(duelState.players).forEach(nick => {
-        const tag = document.createElement('div');
-        tag.className = 'lobby-player-tag';
-        tag.textContent = nick;
-        lobbyPlayers.appendChild(tag);
-      });
-    }
+    Object.keys(players).forEach(nick => {
+      const tag = document.createElement('div');
+      tag.className = 'lobby-player-tag';
+      tag.textContent = nick;
+      lobbyPlayers.appendChild(tag);
+    });
     
     // ЗАПУСК ТОЛЬКО ЕСЛИ МИНИМУМ 2 ИГРОКА
     if (left <= 0) {
@@ -865,7 +872,7 @@
         set(ref(db, 'duel/round'), 0);
         set(ref(db, 'duel/startedAt'), Date.now());
       } else {
-        // Если игроков меньше 2, отменяем дуэль
+        // Если игроков меньше 2 — отменяем
         set(ref(db, 'duel'), { phase: 'idle' });
         if (myNick === 'админ228') {
           push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: '⚠️ Дуэль отменена: недостаточно игроков.', ts: Date.now() });
