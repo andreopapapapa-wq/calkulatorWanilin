@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Общий калькулятор 💬</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    /* ФИКС: на iOS/Safari в полях с user-select:none нельзя печатать */
+    input { user-select: text; -webkit-user-select: text; }
     body { background: #0b0f1a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
     .app { width: 100%; max-width: 480px; background: #1e2434; border-radius: 40px; padding: 18px 16px 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.08); border: 1px solid #2f3a52; position: relative; overflow: hidden; }
-    
-    .status { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 12px; color: #a0b3d9; font-size: 14px; font-weight: 500; letter-spacing: 0.3px; }
-    .status span { background: #2c3549; padding: 6px 14px; border-radius: 40px; box-shadow: inset 0 1px 3px #00000033; cursor: pointer; transition: 0.2s; }
-    .status span:active { transform: scale(0.95); }
-    .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-    .leaderboard-badge { background: #2c3549; color: #ffe66d; padding: 6px 14px; border-radius: 40px; cursor: pointer; font-weight: 600; }
 
-    .main-view { transition: opacity 0.3s; }
+    .status { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 12px; color: #a0b3d9; font-size: 14px; font-weight: 500; letter-spacing: 0.3px; gap: 6px; }
+    .status > span { background: #2c3549; padding: 6px 14px; border-radius: 40px; box-shadow: inset 0 1px 3px #00000033; cursor: pointer; transition: 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status > span:active { transform: scale(0.95); }
+    .status > .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 6px 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .status > .leaderboard-badge { background: #2c3549; color: #ffe66d; font-weight: 600; }
+
     .main-view.hidden { display: none; }
-    
     .game-view { display: none; }
     .game-view.show { display: block; }
 
@@ -43,22 +43,24 @@
     .leaderboard-rank { color: #a0b3d9; font-weight: 600; margin-right: 8px; }
     .leaderboard-wins { color: #ffe66d; font-weight: 700; }
 
-    .display-container { background: #0f131f; border-radius: 28px; padding: 24px 20px; margin-bottom: 16px; border: 1px solid #303a4e; box-shadow: inset 0 4px 10px #00000066, 0 1px 0 #3a4560; position: relative; }
-    .expression { color: #b7c9e8; font-size: 20px; min-height: 30px; text-align: right; word-break: break-all; opacity: 0.9; font-weight: 400; letter-spacing: 0.5px; }
+    .display-container { background: #0f131f; border-radius: 28px; padding: 24px 20px; margin-bottom: 16px; border: 1px solid #303a4e; box-shadow: inset 0 4px 10px #00000066, 0 1px 0 #3a4560; }
+    .expression { color: #b7c9e8; font-size: 20px; min-height: 30px; text-align: right; word-break: break-all; opacity: 0.9; letter-spacing: 0.5px; }
     .result { color: #f0f4ff; font-size: 48px; font-weight: 700; text-align: right; line-height: 1.2; word-break: break-all; min-height: 65px; margin-top: 6px; text-shadow: 0 2px 10px #5f7fff33; }
-    
+
     .calculator-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .calc-btn { background: #252e41; border: none; border-radius: 24px; padding: 16px 0; font-size: 24px; font-weight: 600; color: #e9f0ff; cursor: pointer; box-shadow: 0 5px 0 #111722; transition: 0.06s linear; display: flex; align-items: center; justify-content: center; user-select: none; border: 1px solid #334059; }
+    .calc-btn { background: #252e41; border-radius: 24px; padding: 16px 0; font-size: 24px; font-weight: 600; color: #e9f0ff; cursor: pointer; box-shadow: 0 5px 0 #111722; transition: 0.06s linear; display: flex; align-items: center; justify-content: center; border: 1px solid #334059; }
     .calc-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #111722; }
     .calc-btn.operator { background: #2c3f66; color: #c9dcff; }
     .calc-btn.equal { background: #3f62b0; color: white; box-shadow: 0 5px 0 #1d2b4a; }
     .calc-btn.clear { background: #5a3448; color: #ffc8dd; box-shadow: 0 5px 0 #2e1b26; }
-    .calc-btn.zero { grid-column: span 2; justify-content: center; }
+    .calc-btn.zero { grid-column: span 2; }
     .calc-btn.scientific { background: #1f2a3e; color: #88b4ff; font-size: 18px; padding: 14px 0; border-color: #2c3e5c; }
-    
+
     .footer { display: flex; justify-content: space-between; margin-top: 12px; font-size: 11px; color: #5b6f92; padding: 0 8px; }
-    
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; transition: opacity 0.3s; }
+    .footer .conn-ok { color: #7fe0a0; }
+    .footer .conn-bad { color: #ff6b6b; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; transition: opacity 0.3s; }
     .modal-overlay.hidden { opacity: 0; pointer-events: none; }
     .modal { background: #1e2434; border-radius: 32px; padding: 28px 24px; width: 90%; max-width: 360px; border: 1px solid #3a4a6a; box-shadow: 0 20px 40px rgba(0,0,0,0.8); text-align: center; }
     .modal h2 { color: #eef4ff; margin-bottom: 8px; font-size: 22px; }
@@ -74,18 +76,17 @@
     .online-list.show { display: block; }
     .online-list-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
     .online-dot { width: 10px; height: 10px; border-radius: 50%; }
-    
-    .fx-toggle { background: #1f2a3e; border: 1px solid #2c3e5c; color: #88b4ff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
+
+    .fx-toggle { background: #1f2a3e; border: 1px solid #2c3e5c; color: #88b4ff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin: 0 2px 8px; display: inline-block; }
     .fx-toggle.active { background: #2c3f66; color: white; }
-    .fx-toggle.mini { background: #6c5ce7; border-color: #6c5ce7; color: white; margin-left: 8px; }
-    .fx-toggle.chat { background: #2e5a3e; border-color: #2e5a3e; color: #a0ffb0; margin-left: 8px; }
+    .fx-toggle.mini { background: #6c5ce7; border-color: #6c5ce7; color: white; }
+    .fx-toggle.chat { background: #2e5a3e; border-color: #2e5a3e; color: #a0ffb0; }
     .scientific-row { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
     .scientific-row.show { display: grid; }
 
-    /* Меню мини-игр */
-    .mini-menu { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 150; align-items: center; justify-content: center; }
+    .mini-menu { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 150; align-items: center; justify-content: center; }
     .mini-menu.show { display: flex; }
-    .mini-menu-content { background: #1e2434; border-radius: 32px; padding: 24px; width: 90%; max-width: 360px; border: 1px solid #3a4a6a; box-shadow: 0 20px 40px rgba(0,0,0,0.8); }
+    .mini-menu-content { background: #1e2434; border-radius: 32px; padding: 24px; width: 90%; max-width: 360px; max-height: 90vh; overflow-y: auto; border: 1px solid #3a4a6a; box-shadow: 0 20px 40px rgba(0,0,0,0.8); }
     .mini-menu h2 { color: #f0f4ff; text-align: center; margin-bottom: 16px; font-size: 22px; }
     .mini-game-btn { background: #252e41; border: 2px solid #334059; border-radius: 20px; padding: 20px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 14px; transition: 0.1s; }
     .mini-game-btn:active { transform: scale(0.98); }
@@ -94,31 +95,36 @@
     .mini-game-info h3 { color: #e9f0ff; font-size: 16px; margin-bottom: 4px; }
     .mini-game-info p { color: #8fa0c0; font-size: 12px; }
     .mini-menu-close { width: 100%; background: #3c4c6e; border: none; border-radius: 20px; padding: 14px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    .picker-empty { color: #8fa0c0; text-align: center; padding: 12px; font-size: 14px; }
 
-    /* Вордли */
     .wordle-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .wordle-title { color: #f0f4ff; font-size: 18px; font-weight: 700; }
     .wordle-exit-btn { background: #5a3448; color: #ffc8dd; border: none; border-radius: 20px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #2e1b26; }
-    .wordle-status { text-align: center; color: #a0b3d9; font-size: 13px; margin-bottom: 8px; }
+    .wordle-status { text-align: center; color: #a0b3d9; font-size: 13px; margin-bottom: 8px; min-height: 18px; }
     .wordle-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; align-items: center; }
     .wordle-row { display: flex; gap: 6px; }
     .wordle-cell { width: 52px; height: 52px; background: #252e41; border: 2px solid #334059; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #e9f0ff; font-size: 24px; font-weight: 700; }
-    .wordle-cell.filled { border-color: #5f7fff; }
     .wordle-cell.correct { background: #2e5a3e; border-color: #4ecdc4; color: #a0ffb0; }
     .wordle-cell.present { background: #5a4a1e; border-color: #ffd93d; color: #ffe66d; }
     .wordle-cell.absent { background: #1a1f2b; border-color: #2a2f3b; color: #5b6f92; }
     .wordle-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .wordle-input-row input { flex: 1; background: #0d121e; border: 2px solid #334059; border-radius: 16px; padding: 14px 18px; font-size: 20px; color: #eef4ff; outline: none; text-align: center; letter-spacing: 8px; font-weight: 700; }
+    .wordle-input-row input { flex: 1; min-width: 0; background: #0d121e; border: 2px solid #334059; border-radius: 16px; padding: 14px 18px; font-size: 20px; color: #eef4ff; outline: none; text-align: center; letter-spacing: 8px; font-weight: 700; }
     .wordle-input-row input:focus { border-color: #5f7fff; }
     .wordle-input-row button { background: #3f62b0; color: white; border: none; border-radius: 16px; padding: 0 24px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #1d2b4a; }
     .wordle-input-row button:active { transform: translateY(2px); box-shadow: 0 2px 0 #1d2b4a; }
-    .wordle-input-row button:disabled { background: #2c3549; color: #7f8fb0; box-shadow: 0 4px 0 #1a2233; cursor: default; }
-    .result-panel { text-align: center; padding: 30px 20px; }
+    .wordle-input-row button:disabled, .wordle-input-row input:disabled { opacity: 0.4; cursor: default; }
+    .result-panel { text-align: center; padding: 20px; }
     .result-panel h2 { color: #ffe66d; font-size: 28px; margin-bottom: 16px; }
     .result-panel p { color: #f0f4ff; font-size: 18px; margin-bottom: 8px; }
 
-    /* Уведомление о вызове */
-    .incoming-challenge { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #1e2434; border: 2px solid #6c5ce7; border-radius: 20px; padding: 16px 20px; z-index: 200; box-shadow: 0 10px 40px rgba(108,92,231,0.5); min-width: 280px; display: none; }
+    .duel-timer { text-align: center; color: #ff6b6b; font-size: 36px; font-weight: 800; margin: 8px 0; }
+    .duel-question { background: #0f131f; border-radius: 24px; padding: 32px 16px; text-align: center; color: #f0f4ff; font-size: 36px; font-weight: 800; margin-bottom: 16px; border: 2px solid #3f62b0; }
+    .duel-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .duel-opt { background: #252e41; border: 2px solid #334059; border-radius: 18px; padding: 18px 0; font-size: 24px; font-weight: 700; color: #e9f0ff; cursor: pointer; }
+    .duel-opt:disabled { opacity: 0.5; cursor: default; }
+    .duel-opt.right { background: #2e5a3e; border-color: #4ecdc4; color: #a0ffb0; opacity: 1; }
+
+    .incoming-challenge { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #1e2434; border: 2px solid #6c5ce7; border-radius: 20px; padding: 16px 20px; z-index: 200; box-shadow: 0 10px 40px rgba(108,92,231,0.5); width: 90%; max-width: 320px; display: none; }
     .incoming-challenge.show { display: block; animation: slideDown 0.3s; }
     @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .incoming-text { color: #f0f4ff; font-size: 15px; margin-bottom: 12px; text-align: center; }
@@ -127,20 +133,16 @@
     .accept-btn { background: #2e5a3e; color: #a0ffb0; box-shadow: 0 3px 0 #1b3024; }
     .decline-btn { background: #5a3448; color: #ffc8dd; box-shadow: 0 3px 0 #2e1b26; }
 
-    .choice-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 160; align-items: center; justify-content: center; }
-    .choice-modal.show { display: flex; }
-    .choice-modal-content { background: #1e2434; border-radius: 32px; padding: 24px; width: 90%; max-width: 360px; text-align: center; }
-    .choice-modal-content h3 { color: #f0f4ff; margin-bottom: 16px; font-size: 18px; }
-    .choice-modal-content button { width: 100%; background: #252e41; border: 2px solid #334059; border-radius: 16px; padding: 16px; color: #e9f0ff; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
-    .choice-modal-content button:hover { border-color: #6c5ce7; }
-    .choice-modal-content .cancel-btn { background: #5a3448; color: #ffc8dd; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2c3549; color: #f0f4ff; padding: 12px 20px; border-radius: 30px; font-size: 14px; z-index: 300; box-shadow: 0 10px 30px rgba(0,0,0,0.6); opacity: 0; pointer-events: none; transition: opacity 0.25s; max-width: 90%; text-align: center; }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-<!-- Уведомление о вызове -->
+<div class="toast" id="toast"></div>
+
 <div class="incoming-challenge" id="incomingChallenge">
-  <div class="incoming-text" id="incomingText">Тебе бросил вызов!</div>
+  <div class="incoming-text" id="incomingText">Тебе бросили вызов!</div>
   <div class="incoming-btns">
     <button class="accept-btn" id="acceptChallengeBtn">Принять</button>
     <button class="decline-btn" id="declineChallengeBtn">Отказать</button>
@@ -151,24 +153,24 @@
 <div class="mini-menu" id="miniMenu">
   <div class="mini-menu-content">
     <h2>🎮 Мини-игры</h2>
+    <div class="mini-game-btn" id="pickDuel">
+      <div class="mini-game-icon">⚔️</div>
+      <div class="mini-game-info"><h3>Дуэль</h3><p>5 примеров, кто быстрее ответит</p></div>
+    </div>
     <div class="mini-game-btn" id="pickWordle">
       <div class="mini-game-icon">🔢</div>
-      <div class="mini-game-info">
-        <h3>Число-Вордли</h3>
-        <p>Угадай 5 цифр за 6 попыток</p>
-      </div>
+      <div class="mini-game-info"><h3>Число-Вордли</h3><p>Кто первым угадает 5 цифр (6 попыток)</p></div>
     </div>
     <button class="mini-menu-close" id="miniMenuClose">Закрыть</button>
   </div>
 </div>
 
-<!-- Выбор: друг или один -->
-<div class="choice-modal" id="choiceModal">
-  <div class="choice-modal-content">
-    <h3>Как играть?</h3>
-    <button id="playSoloBtn">🎯 Один (соло)</button>
-    <button id="playFriendBtn">👥 С другом</button>
-    <button class="cancel-btn" id="choiceCancelBtn">Отмена</button>
+<!-- Выбор соперника -->
+<div class="mini-menu" id="pickerMenu">
+  <div class="mini-menu-content">
+    <h2 id="pickerTitle">Кого вызвать?</h2>
+    <div id="pickerList"></div>
+    <button class="mini-menu-close" id="pickerClose">Отмена</button>
   </div>
 </div>
 
@@ -176,9 +178,10 @@
 <div class="modal-overlay hidden" id="nickModal">
   <div class="modal">
     <h2>👋 Привет!</h2>
-    <p>Как тебя зовут?</p>
+    <p id="nickHint">Как тебя зовут?</p>
     <input type="text" id="nickInput" placeholder="Введи ник" maxlength="15">
     <button id="saveNickBtn">Погнали 🚀</button>
+    <button id="cancelNickBtn" style="display:none;background:#3c4c6e;box-shadow:0 5px 0 #1a2233;">Отмена</button>
   </div>
 </div>
 
@@ -194,8 +197,8 @@
       <button class="danger" id="mute10Btn">Мут 10 мин</button>
       <button class="success" id="unmuteBtn">Размутить</button>
     </div>
-    <button class="danger" id="resetGameBtn" style="background: #ff6b6b; margin-top: 10px;">Сбросить игру</button>
-    <button id="closeAdminBtn" style="margin-top: 8px; background:#3c4c6e;">Закрыть</button>
+    <button class="danger" id="resetGameBtn" style="margin-top:10px;">Сбросить игры</button>
+    <button id="closeAdminBtn" style="margin-top:8px;background:#3c4c6e;box-shadow:0 5px 0 #1a2233;">Закрыть</button>
   </div>
 </div>
 
@@ -203,7 +206,7 @@
   <div class="status">
     <span id="myProfileBtn">🧮 Калькулятор</span>
     <span class="leaderboard-badge" id="leaderboardBtn">🏆</span>
-    <span class="online-badge" id="onlineCountBtn">👥 <span id="onlineNum">1</span></span>
+    <span class="online-badge" id="onlineCountBtn">👥 <b id="onlineNum">1</b></span>
   </div>
 
   <div class="online-list" id="onlineList"></div>
@@ -212,7 +215,6 @@
     <div class="leaderboard-list" id="leaderboardList"></div>
   </div>
 
-  <!-- Обычный режим -->
   <div class="main-view" id="mainView">
     <div class="display-container">
       <div class="expression" id="expression">0</div>
@@ -237,10 +239,11 @@
       <button class="calc-btn scientific" data-key="sin(">sin</button>
       <button class="calc-btn scientific" data-key="cos(">cos</button>
       <button class="calc-btn scientific" data-key="√(">√</button>
-      <button class="calc-btn scientific" data-key="^">x²</button>
+      <button class="calc-btn scientific" data-key="^2">x²</button>
       <button class="calc-btn scientific" data-key="π">π</button>
       <button class="calc-btn scientific" data-key="e">e</button>
       <button class="calc-btn scientific" data-key="log(">log</button>
+      <button class="calc-btn scientific" data-key="^">xʸ</button>
       <button class="calc-btn scientific" data-key="(">(</button>
       <button class="calc-btn scientific" data-key=")">)</button>
     </div>
@@ -271,7 +274,7 @@
       <button class="calc-btn equal" data-key="=">=</button>
     </div>
     <div class="footer">
-      <span>🌐 общий сервер</span>
+      <span id="connStatus">⏳ подключение...</span>
       <span>⚡ всё синхронно</span>
     </div>
   </div>
@@ -282,10 +285,11 @@
       <span class="wordle-title">🔢 Число-Вордли</span>
       <button class="wordle-exit-btn" id="wordleExitBtn">Выйти</button>
     </div>
-    <div class="wordle-status" id="wordleStatus">Соло игра</div>
+    <div class="wordle-status">Игра с <b id="wordleOpponent">—</b> · общее число из 5 разных цифр</div>
+    <div class="wordle-status" id="wordleOppProgress"></div>
     <div class="wordle-grid" id="wordleGrid"></div>
     <div class="wordle-input-row">
-      <input type="text" id="wordleInput" maxlength="5" inputmode="numeric" pattern="[0-9]*" placeholder="5 цифр">
+      <input type="text" id="wordleInput" maxlength="5" inputmode="numeric" pattern="[0-9]*" placeholder="5 цифр" autocomplete="off">
       <button id="wordleSubmitBtn">Проверить</button>
     </div>
     <div id="wordleResult" class="result-panel" style="display:none;">
@@ -294,93 +298,102 @@
       <p id="wordleSecretText" style="color:#a0b3d9; font-size:14px;"></p>
     </div>
   </div>
+
+  <!-- Дуэль -->
+  <div class="game-view" id="duelView">
+    <div class="wordle-header">
+      <span class="wordle-title">⚔️ Дуэль</span>
+      <button class="wordle-exit-btn" id="duelExitBtn">Выйти</button>
+    </div>
+    <div class="wordle-status" id="duelScore"></div>
+    <div id="duelGame">
+      <div class="duel-timer" id="duelTimer">15</div>
+      <div class="duel-question" id="duelQuestion">?</div>
+      <div class="duel-options" id="duelOptions"></div>
+      <div class="wordle-status" id="duelInfo"></div>
+    </div>
+    <div id="duelResult" class="result-panel" style="display:none;">
+      <h2>🏁 Дуэль окончена!</h2>
+      <p id="duelWinner"></p>
+    </div>
+  </div>
 </div>
 
 <script type="module">
-  const DB_URL = 'https://callcelariejs-default-rtdb.firebaseio.com';
-
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-  import { getDatabase, ref, onValue, set, push, onDisconnect, remove, update, get }
+  import { getDatabase, ref, onValue, set, push, onDisconnect, remove, update, get, runTransaction, query, limitToLast }
     from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
 
+  const DB_URL = 'https://callcelariejs-default-rtdb.firebaseio.com';
   const app = initializeApp({ databaseURL: DB_URL });
   const db = getDatabase(app);
 
-  const mainView = document.getElementById('mainView');
-  const wordleView = document.getElementById('wordleView');
-  
-  const expressionEl = document.getElementById('expression');
-  const resultEl = document.getElementById('result');
-  const chatPanel = document.getElementById('chatPanel');
-  const chatMessagesEl = document.getElementById('chatMessages');
-  const chatInput = document.getElementById('chatInput');
-  const sendBtn = document.getElementById('sendBtn');
-  const chatToggleBtn = document.getElementById('chatToggleBtn');
-  const onlineCountBtn = document.getElementById('onlineCountBtn');
-  const onlineNumEl = document.getElementById('onlineNum');
-  const onlineListEl = document.getElementById('onlineList');
-  const myProfileBtn = document.getElementById('myProfileBtn');
-  const leaderboardBtn = document.getElementById('leaderboardBtn');
-  const leaderboardPanel = document.getElementById('leaderboardPanel');
-  const leaderboardList = document.getElementById('leaderboardList');
-  const fxToggle = document.getElementById('fxToggle');
-  const scientificRow = document.getElementById('scientificRow');
-  const miniGamesBtn = document.getElementById('miniGamesBtn');
-  
-  const miniMenu = document.getElementById('miniMenu');
-  const miniMenuClose = document.getElementById('miniMenuClose');
-  const pickWordle = document.getElementById('pickWordle');
-  
-  const choiceModal = document.getElementById('choiceModal');
-  const playSoloBtn = document.getElementById('playSoloBtn');
-  const playFriendBtn = document.getElementById('playFriendBtn');
-  const choiceCancelBtn = document.getElementById('choiceCancelBtn');
-  
-  const wordleExitBtn = document.getElementById('wordleExitBtn');
-  const wordleStatus = document.getElementById('wordleStatus');
-  const wordleGrid = document.getElementById('wordleGrid');
-  const wordleInput = document.getElementById('wordleInput');
-  const wordleSubmitBtn = document.getElementById('wordleSubmitBtn');
-  const wordleResult = document.getElementById('wordleResult');
-  const wordleResultTitle = document.getElementById('wordleResultTitle');
-  const wordleResultText = document.getElementById('wordleResultText');
-  const wordleSecretText = document.getElementById('wordleSecretText');
-  
-  const incomingChallenge = document.getElementById('incomingChallenge');
-  const incomingText = document.getElementById('incomingText');
-  const acceptChallengeBtn = document.getElementById('acceptChallengeBtn');
-  const declineChallengeBtn = document.getElementById('declineChallengeBtn');
-  
-  const nickModal = document.getElementById('nickModal');
-  const nickInput = document.getElementById('nickInput');
-  const saveNickBtn = document.getElementById('saveNickBtn');
-  
-  const adminModal = document.getElementById('adminModal');
-  const adminUserList = document.getElementById('adminUserList');
-  const adminTargetName = document.getElementById('adminTargetName');
-  const adminActions = document.getElementById('adminActions');
-  const closeAdminBtn = document.getElementById('closeAdminBtn');
-  const resetGameBtn = document.getElementById('resetGameBtn');
+  const $ = (id) => document.getElementById(id);
+  const mainView = $('mainView'), wordleView = $('wordleView'), duelView = $('duelView');
+  const expressionEl = $('expression'), resultEl = $('result');
+  const chatPanel = $('chatPanel'), chatMessagesEl = $('chatMessages'), chatInput = $('chatInput');
+  const onlineNumEl = $('onlineNum'), onlineListEl = $('onlineList');
+  const myProfileBtn = $('myProfileBtn'), leaderboardPanel = $('leaderboardPanel'), leaderboardList = $('leaderboardList');
+  const nickModal = $('nickModal'), nickInput = $('nickInput'), cancelNickBtn = $('cancelNickBtn');
+  const adminModal = $('adminModal'), adminUserList = $('adminUserList'), adminTargetName = $('adminTargetName'), adminActions = $('adminActions');
+  const incomingChallenge = $('incomingChallenge'), incomingText = $('incomingText');
+
+  // ===== УТИЛИТЫ =====
+  // Firebase-ключи не могут содержать . # $ [ ] / — приводим ник к безопасному ключу
+  const keyOf = (s) => String(s).trim().toLowerCase().replace(/[.#$\[\]\/\s]/g, '_');
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const toArr = (v) => (v ? (Array.isArray(v) ? v.filter(Boolean) : Object.values(v)) : []);
+
+  // серверное время (часы у игроков могут отличаться)
+  let serverOffset = 0;
+  onValue(ref(db, '.info/serverTimeOffset'), (s) => { serverOffset = s.val() || 0; });
+  const now = () => Date.now() + serverOffset;
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // статус соединения с базой
+  onValue(ref(db, '.info/connected'), (s) => {
+    const el = $('connStatus');
+    if (s.val()) { el.textContent = '🌐 база подключена'; el.className = 'conn-ok'; }
+    else { el.textContent = '⚠️ нет связи с базой'; el.className = 'conn-bad'; }
+  });
 
   // ===== ПРОФИЛЬ =====
+  const COLORS = ['#ff6b6b','#4ecdc4','#ffe66d','#ff9f68','#a29bfe','#fd79a8','#00cec9','#fab1a0','#81ecec','#55efc4','#fdcb6e','#e17055','#74b9ff','#ff7675','#6c5ce7'];
+  const generateColor = () => COLORS[Math.floor(Math.random() * COLORS.length)];
+
   let myNick = localStorage.getItem('calc_nick');
   let myColor = localStorage.getItem('calc_color');
   let myId = localStorage.getItem('calc_id');
-
   if (!myId) {
     myId = 'u_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
     localStorage.setItem('calc_id', myId);
   }
+  if (!myColor) { myColor = generateColor(); localStorage.setItem('calc_color', myColor); }
 
-  const COLORS = ['#ff6b6b','#4ecdc4','#ffe66d','#ff9f68','#a29bfe','#fd79a8','#00cec9','#fab1a0','#81ecec','#55efc4','#fdcb6e','#e17055','#74b9ff','#a29bfe','#ff7675','#6c5ce7'];
-  function generateColor() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
+  function updateMyProfileUI() {
+    if (myNick) {
+      myProfileBtn.textContent = '👤 ' + myNick;
+      myProfileBtn.style.color = myColor;
+      myProfileBtn.style.fontWeight = '700';
+    }
+  }
 
-  if (!myNick) {
+  function openNickModal(canCancel) {
+    nickInput.value = myNick || '';
+    nickInput.style.borderColor = '';
+    nickInput.placeholder = 'Введи ник';
+    cancelNickBtn.style.display = canCancel ? 'block' : 'none';
     nickModal.classList.remove('hidden');
-    nickInput.focus();
-  } else {
-    nickModal.classList.add('hidden');
-    if (!myColor) { myColor = generateColor(); localStorage.setItem('calc_color', myColor); }
+    setTimeout(() => nickInput.focus(), 50);
   }
 
   async function isNickTaken(nick) {
@@ -388,713 +401,776 @@
     if (!snap.exists()) return false;
     const users = snap.val();
     for (const id in users) {
-      if (id !== myId && users[id].nick.toLowerCase() === nick.toLowerCase()) return true;
+      if (id !== myId && users[id] && keyOf(users[id].nick || '') === keyOf(nick)) return true;
     }
     return false;
   }
 
-  saveNickBtn.addEventListener('click', async () => {
-    const nick = nickInput.value.trim();
-    if (!nick) { nickInput.style.borderColor = '#ff6b6b'; return; }
-    const taken = await isNickTaken(nick);
-    if (taken) {
-      nickInput.style.borderColor = '#ff6b6b';
-      nickInput.value = '';
-      nickInput.placeholder = 'Ник занят';
+  $('saveNickBtn').addEventListener('click', async () => {
+    const nick = nickInput.value.trim().substring(0, 15);
+    const bad = () => { nickInput.style.borderColor = '#ff6b6b'; };
+    if (nick.length < 2) { bad(); nickInput.value = ''; nickInput.placeholder = 'Минимум 2 символа'; return; }
+    if (keyOf(nick) === keyOf('Система')) { bad(); nickInput.value = ''; nickInput.placeholder = 'Ник занят'; return; }
+    try {
+      if (await isNickTaken(nick)) { bad(); nickInput.value = ''; nickInput.placeholder = 'Ник занят'; return; }
+      myNick = nick;
+      localStorage.setItem('calc_nick', myNick);
+      await set(ref(db, 'users/' + myId), { nick: myNick });
+    } catch (e) {
+      toast('Не удалось сохранить ник: ' + e.message);
       return;
     }
-    myNick = nick.substring(0, 15);
-    myColor = generateColor();
-    localStorage.setItem('calc_nick', myNick);
-    localStorage.setItem('calc_color', myColor);
-    await set(ref(db, 'users/' + myId), { nick: myNick });
     nickModal.classList.add('hidden');
-    updateMyProfileUI();
-    setupOnline();
-    listenChallenges();
+    startSession();
   });
+  cancelNickBtn.addEventListener('click', () => nickModal.classList.add('hidden'));
+  nickInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') $('saveNickBtn').click(); });
 
-  nickInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') saveNickBtn.click(); });
-
-  function updateMyProfileUI() {
-    if (myNick && myColor) {
-      myProfileBtn.textContent = '👤 ' + myNick;
-      myProfileBtn.style.color = myColor;
-      myProfileBtn.style.fontWeight = '700';
-    }
-  }
-  updateMyProfileUI();
-
-  // ===== МУТ =====
+  // ===== СЛУШАТЕЛИ, ЗАВИСЯЩИЕ ОТ НИКА =====
   let myMuteUntil = 0;
-  if (myNick) {
-    onValue(ref(db, 'mutes/' + myNick), (snap) => {
-      myMuteUntil = snap.val() || 0;
-    });
+  let userUnsubs = [];
+  let incomingTimer = null;
+
+  function attachUserListeners() {
+    userUnsubs.forEach((f) => f());
+    userUnsubs = [];
+    if (!myNick) return;
+    const k = keyOf(myNick);
+
+    userUnsubs.push(onValue(ref(db, 'mutes/' + k), (s) => { myMuteUntil = s.val() || 0; }));
+
+    userUnsubs.push(onValue(ref(db, 'challenges/' + k), (snap) => {
+      const d = snap.val();
+      clearTimeout(incomingTimer);
+      if (d && d.from && now() - d.ts < 60000) {
+        incomingText.textContent = `⚔️ ${d.from} вызывает тебя в ${d.game === 'wordle' ? 'Число-Вордли' : 'Дуэль'}!`;
+        incomingChallenge.dataset.from = d.from;
+        incomingChallenge.dataset.game = d.game;
+        incomingChallenge.classList.add('show');
+        incomingTimer = setTimeout(() => incomingChallenge.classList.remove('show'), Math.max(1000, 60000 - (now() - d.ts)));
+      } else {
+        incomingChallenge.classList.remove('show');
+      }
+    }));
+
+    userUnsubs.push(onValue(ref(db, 'challenge_declines/' + k), (snap) => {
+      const d = snap.val();
+      if (!d) return;
+      remove(ref(db, 'challenge_declines/' + k));
+      if (now() - d.ts < 30000) toast(`${d.by || 'Соперник'} отклонил вызов`);
+    }));
   }
 
   function checkMute() {
-    if (myMuteUntil && Date.now() < myMuteUntil) {
-      const left = Math.ceil((myMuteUntil - Date.now()) / 60000);
-      alert(`🚫 Ты в муте ещё ${left} мин.`);
+    if (myMuteUntil && now() < myMuteUntil) {
+      const left = Math.ceil((myMuteUntil - now()) / 60000);
+      toast(`🚫 Ты в муте ещё ${left} мин.`);
       return true;
     }
     return false;
   }
 
-  // ===== КАЛЬКУЛЯТОР =====
-  let currentExpression = '';
-  let currentResult = '0';
-  let isError = false;
-  let justCalculated = false;
+  // ===== ОНЛАЙН =====
+  let hb = null, connUnsub = null;
+  let onlineData = {};
+  const ACTIVE_MS = 25000;
+  const activeUsers = () => Object.values(onlineData).filter((u) => u && u.nick && now() - u.ts < ACTIVE_MS)
+    .sort((a, b) => a.nick.localeCompare(b.nick));
 
+  function setupOnline() {
+    if (!myNick) return;
+    clearInterval(hb);
+    if (connUnsub) connUnsub();
+    const r = ref(db, 'online/' + myId);
+    const write = () => set(r, { nick: myNick, color: myColor, ts: now() }).catch(() => {});
+    // onDisconnect нужно регистрировать заново при каждом переподключении
+    connUnsub = onValue(ref(db, '.info/connected'), (s) => {
+      if (s.val()) { onDisconnect(r).remove(); write(); }
+    });
+    hb = setInterval(write, 8000);
+  }
+
+  function renderOnline() {
+    const users = activeUsers();
+    onlineNumEl.textContent = users.length;
+    onlineListEl.innerHTML = '';
+    if (!users.length) {
+      const d = document.createElement('div');
+      d.style.cssText = 'color:#7f8fb0;font-size:13px;padding:4px;';
+      d.textContent = 'Пока никого';
+      onlineListEl.appendChild(d);
+      return;
+    }
+    users.forEach((u) => {
+      const item = document.createElement('div');
+      item.className = 'online-list-item';
+      const dot = document.createElement('div');
+      dot.className = 'online-dot';
+      dot.style.background = u.color || '#7fe0a0';
+      const name = document.createElement('span');
+      name.textContent = u.nick;
+      name.style.color = u.color || '#cfdbf5';
+      name.style.fontWeight = '600';
+      item.append(dot, name);
+      onlineListEl.appendChild(item);
+    });
+  }
+  onValue(ref(db, 'online'), (snap) => { onlineData = snap.val() || {}; renderOnline(); });
+  setInterval(renderOnline, 5000); // чтобы «зависшие» игроки пропадали из списка
+
+  $('onlineCountBtn').addEventListener('click', (e) => { e.stopPropagation(); onlineListEl.classList.toggle('show'); });
+  document.addEventListener('click', () => { onlineListEl.classList.remove('show'); leaderboardPanel.classList.remove('show'); });
+  onlineListEl.addEventListener('click', (e) => e.stopPropagation());
+  $('leaderboardBtn').addEventListener('click', (e) => { e.stopPropagation(); leaderboardPanel.classList.toggle('show'); });
+  leaderboardPanel.addEventListener('click', (e) => e.stopPropagation());
+
+  myProfileBtn.addEventListener('click', () => {
+    if (myNick === 'админ228') { adminModal.classList.remove('hidden'); renderAdminList(); }
+    else openNickModal(!!myNick);
+  });
+
+  // ===== КАЛЬКУЛЯТОР =====
+  let currentExpression = '', currentResult = '0', isError = false, justCalculated = false;
   const calcRef = ref(db, 'calculator');
 
   onValue(calcRef, (snap) => {
-    const data = snap.val() || { expression: '', result: '0' };
-    currentExpression = data.expression || '';
-    currentResult = data.result || '0';
-    isError = data.isError || false;
-    justCalculated = data.justCalculated || false;
-    expressionEl.textContent = currentExpression || '0';
+    const d = snap.val() || {};
+    currentExpression = d.expression || '';
+    currentResult = d.result || '0';
+    isError = !!d.isError;
+    justCalculated = !!d.justCalculated;
+    expressionEl.textContent = currentExpression ? currentExpression.replace(/\*/g, '×').replace(/\//g, '÷') : '0';
     resultEl.textContent = currentResult;
   });
 
   function updateCalculator(expr, res, err = false, justCalc = false) {
-    currentExpression = expr;
-    currentResult = res;
-    isError = err;
-    justCalculated = justCalc;
-    set(calcRef, { expression: expr, result: res, isError: err, justCalculated: justCalc });
+    set(calcRef, { expression: expr, result: res, isError: err, justCalculated: justCalc })
+      .catch((e) => toast('Ошибка записи в базу: ' + e.message));
   }
 
+  // Безопасный парсер вместо Function()/eval: выражение приходит из общей базы,
+  // любой игрок мог записать туда произвольный код.
   function safeEval(expr) {
     if (!expr) return '0';
-    let clean = expr
-      .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
-      .replace(/π/g, '(' + Math.PI + ')')
-      .replace(/(?<![a-zA-Z])e(?![a-zA-Z])/g, '(' + Math.E + ')')
-      .replace(/√\(/g, 'Math.sqrt(')
-      .replace(/sin\(/g, 'Math.sin(')
-      .replace(/cos\(/g, 'Math.cos(')
-      .replace(/log\(/g, 'Math.log10(')
-      .replace(/\^/g, '**');
-
-    let open = 0;
-    for (let ch of clean) { if (ch === '(') open++; if (ch === ')') open--; }
-    while (open > 0) { clean += ')'; open--; }
-
+    const s = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    let i = 0;
+    const peek = () => s[i];
+    const startsPrimary = () => /[\d.(πe√]/.test(s[i] || '') || /^(sin|cos|log)\(/.test(s.slice(i, i + 4));
+    function parseExpr() {
+      let v = parseTerm();
+      while (peek() === '+' || peek() === '-') { const op = s[i++]; const r = parseTerm(); v = op === '+' ? v + r : v - r; }
+      return v;
+    }
+    function parseTerm() {
+      let v = parseUnary();
+      for (;;) {
+        const c = peek();
+        if (c === '*' || c === '/') { i++; const r = parseUnary(); v = c === '*' ? v * r : v / r; }
+        else if (c !== undefined && startsPrimary()) { v *= parseUnary(); } // неявное умножение: 2π, 3(4+1)
+        else break;
+      }
+      return v;
+    }
+    function parseUnary() {
+      if (peek() === '-') { i++; return -parseUnary(); }
+      if (peek() === '+') { i++; return parseUnary(); }
+      return parsePow();
+    }
+    function parsePow() {
+      const b = parsePrimary();
+      if (peek() === '^') { i++; return Math.pow(b, parseUnary()); }
+      return b;
+    }
+    function parsePrimary() {
+      const rest = s.slice(i);
+      let m = rest.match(/^(\d+\.?\d*|\.\d+)/);
+      if (m) { i += m[0].length; return parseFloat(m[0]); }
+      if (peek() === '(') { i++; const v = parseExpr(); if (peek() === ')') i++; return v; }
+      if (peek() === 'π') { i++; return Math.PI; }
+      if (peek() === 'e') { i++; return Math.E; }
+      const fns = { 'sin(': Math.sin, 'cos(': Math.cos, 'log(': Math.log10, '√(': Math.sqrt };
+      for (const name in fns) {
+        if (rest.startsWith(name)) { i += name.length; const v = parseExpr(); if (peek() === ')') i++; return fns[name](v); }
+      }
+      throw new Error('syntax');
+    }
     try {
-      const r = Function('"use strict"; return (' + clean + ')')();
+      const r = parseExpr();
+      if (i !== s.length) return 'Ошибка';
       if (typeof r !== 'number' || !isFinite(r)) return 'Ошибка';
       return String(parseFloat(r.toFixed(10)));
     } catch { return 'Ошибка'; }
   }
 
+  const OPS = ['+', '-', '*', '/'];
+
   function handleCalcKey(key) {
     if (checkMute()) return;
+    if (key === 'C' || key === 'CE') { updateCalculator('', '0'); return; }
 
     let expr = currentExpression;
-    let res = currentResult;
 
-    if (key === 'C' || key === 'CE') { updateCalculator('', '0', false, false); return; }
-    
-    if (isError && /[\d.]/.test(key)) { expr = ''; res = '0'; isError = false; justCalculated = false; }
-    else if (isError) { expr = ''; res = '0'; isError = false; justCalculated = false; }
-
-    if (justCalculated && /[\d.]/.test(key)) { expr = ''; res = '0'; justCalculated = false; }
-    else if (justCalculated && ['+', '-', '*', '/', '×', '÷', '−'].includes(key)) { expr = currentResult; justCalculated = false; }
+    if (isError) {
+      expr = '';
+    } else if (justCalculated) {
+      if (key === '=') return;
+      if (OPS.includes(key) || key === '^' || key === '^2') expr = currentResult;
+      else if (key === '←') expr = currentResult;
+      else expr = '';
+    }
 
     if (key === '←') {
-      expr = expr.slice(0, -1);
-      updateCalculator(expr, res, false, false);
+      expr = expr.replace(/(sin\(|cos\(|log\(|√\()$/, '').length < expr.length
+        ? expr.replace(/(sin\(|cos\(|log\(|√\()$/, '')
+        : expr.slice(0, -1);
+      updateCalculator(expr, expr ? currentResult : '0');
       return;
     }
 
     if (key === '=') {
-      const finalRes = safeEval(expr);
-      const isErr = finalRes === 'Ошибка';
-      updateCalculator(expr, finalRes, isErr, true);
+      if (!expr) return;
+      const r = safeEval(expr);
+      updateCalculator(expr, r, r === 'Ошибка', true);
       return;
     }
 
     if (expr.length > 40) return;
 
-    const ops = ['+', '-', '*', '/', '×', '÷', '−'];
-
-    if (ops.includes(key) && ops.includes(expr.slice(-1))) expr = expr.slice(0, -1) + key;
-    else if (key === '.') {
-      const parts = expr.split(/[\+\-\*\/×÷−]/);
-      const lastPart = parts[parts.length - 1];
+    if (OPS.includes(key)) {
+      if (!expr || expr.endsWith('(')) { if (key === '-') expr += key; }
+      else if (OPS.includes(expr.slice(-1))) expr = expr.slice(0, -1) + key;
+      else expr += key;
+    } else if (key === '.') {
+      const lastPart = expr.split(/[+\-*/^()]/).pop();
       if (lastPart.includes('.')) return;
-      if (!lastPart) expr += '0.';
-      else expr += '.';
+      expr += lastPart ? '.' : '0.';
+    } else if (key === '^' || key === '^2') {
+      if (!expr || OPS.includes(expr.slice(-1)) || expr.endsWith('(')) return;
+      expr += key;
     } else {
-      if (!expr && ['+', '*', '/', '×', '÷'].includes(key)) return;
       expr += key;
     }
-
-    updateCalculator(expr, res, false, false);
+    updateCalculator(expr, currentResult && !isError ? currentResult : '0');
   }
 
-  document.querySelectorAll('.calc-btn').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.preventDefault();
-      handleCalcKey(btn.getAttribute('data-key'));
-    });
+  document.querySelectorAll('.calc-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => { e.preventDefault(); handleCalcKey(btn.getAttribute('data-key')); });
   });
 
-  fxToggle.addEventListener('click', () => {
-    scientificRow.classList.toggle('show');
-    fxToggle.classList.toggle('active');
+  $('fxToggle').addEventListener('click', () => {
+    $('scientificRow').classList.toggle('show');
+    $('fxToggle').classList.toggle('active');
   });
 
   // ===== ЧАТ =====
-  chatToggleBtn.addEventListener('click', () => {
+  $('chatToggleBtn').addEventListener('click', () => {
     chatPanel.classList.toggle('show');
-    chatToggleBtn.classList.toggle('active');
+    $('chatToggleBtn').classList.toggle('active');
     if (chatPanel.classList.contains('show')) chatInput.focus();
   });
 
   const chatRef = ref(db, 'chat');
-
-  onValue(chatRef, (snap) => {
-    const data = snap.val() || {};
-    const msgs = Object.values(data).sort((a, b) => a.ts - b.ts);
+  onValue(query(chatRef, limitToLast(50)), (snap) => {
+    const msgs = Object.values(snap.val() || {}).sort((a, b) => a.ts - b.ts);
     chatMessagesEl.innerHTML = '';
-    msgs.slice(-50).forEach(m => {
+    msgs.forEach((m) => {
       const div = document.createElement('div');
       div.className = 'chat-message';
-      const userSpan = document.createElement('span');
-      userSpan.className = 'chat-user';
-      userSpan.textContent = m.user + ':';
-      userSpan.style.color = m.color || '#5fa9ff';
-      const textSpan = document.createElement('span');
-      textSpan.className = 'chat-text';
-      textSpan.textContent = ' ' + m.text;
-      div.appendChild(userSpan);
-      div.appendChild(textSpan);
+      const u = document.createElement('span');
+      u.className = 'chat-user';
+      u.textContent = m.user + ':';
+      u.style.color = m.color || '#5fa9ff';
+      const t = document.createElement('span');
+      t.className = 'chat-text';
+      t.textContent = ' ' + m.text;
+      div.append(u, t);
       chatMessagesEl.appendChild(div);
     });
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
   });
 
+  let lastSend = 0;
   function sendMessage() {
+    if (!myNick) { openNickModal(false); return; }
     if (checkMute()) return;
     const text = chatInput.value.trim();
     if (!text) return;
-    if (!myNick) { alert('Сначала введи ник'); return; }
-    push(chatRef, { user: myNick, color: myColor, text: text, ts: Date.now() });
+    if (Date.now() - lastSend < 700) return; // антиспам
+    lastSend = Date.now();
+    push(chatRef, { user: myNick, color: myColor, text: text.substring(0, 100), ts: now() })
+      .catch((e) => toast('Не отправилось: ' + e.message));
     chatInput.value = '';
   }
+  $('sendBtn').addEventListener('click', sendMessage);
+  chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
 
-  sendBtn.addEventListener('click', sendMessage);
-  chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
+  const sysMsg = (text, color = '#ff6b6b') => push(chatRef, { user: 'Система', color, text, ts: now() });
 
-  // ===== ОНЛАЙН =====
-  let onlineRef = null;
-  let heartbeatInterval = null;
+  // ===== АДМИН =====
+  let selectedNick = null;
 
-  function setupOnline() {
-    if (!myNick || !myId) return;
-    if (heartbeatInterval) clearInterval(heartbeatInterval);
-    if (onlineRef) remove(onlineRef);
-    onlineRef = ref(db, 'online/' + myId);
-    const myData = { nick: myNick, color: myColor || '#5fa9ff', ts: Date.now() };
-    set(onlineRef, myData);
-    onDisconnect(onlineRef).remove();
-    heartbeatInterval = setInterval(() => {
-      if (onlineRef) set(onlineRef, { nick: myNick, color: myColor || '#5fa9ff', ts: Date.now() });
-    }, 5000);
-  }
-
-  if (myNick) setupOnline();
-
-  onValue(ref(db, 'online'), (snap) => {
-    const data = snap.val() || {};
-    const now = Date.now();
-    const activeUsers = Object.values(data).filter(u => u && (now - u.ts) < 15000).sort((a, b) => (a.nick || '').localeCompare(b.nick || ''));
-    onlineNumEl.textContent = activeUsers.length;
-    onlineListEl.innerHTML = '';
-    if (activeUsers.length === 0) {
-      onlineListEl.innerHTML = '<div style="color:#7f8fb0;font-size:13px;padding:4px;">Пока никого</div>';
-    } else {
-      activeUsers.forEach(u => {
-        const item = document.createElement('div');
-        item.className = 'online-list-item';
-        const dot = document.createElement('div');
-        dot.className = 'online-dot';
-        dot.style.background = u.color || '#7fe0a0';
-        const name = document.createElement('span');
-        name.textContent = u.nick || 'Гость';
-        name.style.color = u.color || '#cfdbf5';
-        name.style.fontWeight = '600';
-        item.appendChild(dot);
-        item.appendChild(name);
-        onlineListEl.appendChild(item);
-      });
-    }
-  });
-
-  onlineCountBtn.addEventListener('click', (e) => { e.stopPropagation(); onlineListEl.classList.toggle('show'); });
-  document.addEventListener('click', () => {
-    onlineListEl.classList.remove('show');
-    leaderboardPanel.classList.remove('show');
-  });
-  onlineListEl.addEventListener('click', (e) => e.stopPropagation());
-  
-  leaderboardBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    leaderboardPanel.classList.toggle('show');
-  });
-  leaderboardPanel.addEventListener('click', (e) => e.stopPropagation());
-
-  myProfileBtn.addEventListener('click', () => {
-    if (myNick === 'админ228') {
-      adminModal.classList.remove('hidden');
-      renderAdminList();
-    } else {
-      nickInput.value = myNick || '';
-      nickModal.classList.remove('hidden');
-      nickInput.focus();
-    }
-  });
-
-  // ===== АДМИН-ПАНЕЛЬ =====
-  let selectedUserId = null;
-  
-  function renderAdminList() {
+  async function renderAdminList() {
     adminUserList.innerHTML = '';
     adminActions.style.display = 'none';
     adminTargetName.textContent = 'Выбери игрока';
-    
-    onValue(ref(db, 'online'), (snap) => {
-      const data = snap.val() || {};
-      const now = Date.now();
-      const activeUsers = Object.values(data).filter(u => u && (now - u.ts) < 15000);
-      
-      adminUserList.innerHTML = '';
-      if (activeUsers.length === 0) {
-        adminUserList.innerHTML = '<div style="color:#7f8fb0;padding:8px;">Никого нет</div>';
-        return;
-      }
-      
-      activeUsers.forEach(u => {
-        const btn = document.createElement('button');
-        btn.textContent = u.nick;
-        btn.style.background = '#2c3549';
-        btn.style.color = u.color || '#fff';
-        btn.style.marginBottom = '6px';
-        btn.style.boxShadow = '0 3px 0 #1a2233';
-        btn.onclick = () => {
-          selectedUserId = u.nick;
-          adminTargetName.textContent = 'Выбран: ' + u.nick;
-          adminActions.style.display = 'block';
-        };
-        adminUserList.appendChild(btn);
-      });
-    }, { onlyOnce: true });
+    const users = activeUsers();
+    if (!users.length) {
+      adminUserList.innerHTML = '<div style="color:#7f8fb0;padding:8px;">Никого нет</div>';
+      return;
+    }
+    users.forEach((u) => {
+      const btn = document.createElement('button');
+      btn.textContent = u.nick;
+      btn.style.cssText = 'background:#2c3549;margin-bottom:6px;box-shadow:0 3px 0 #1a2233;color:' + (u.color || '#fff');
+      btn.onclick = () => {
+        selectedNick = u.nick;
+        adminTargetName.textContent = 'Выбран: ' + u.nick;
+        adminActions.style.display = 'block';
+      };
+      adminUserList.appendChild(btn);
+    });
   }
 
-  closeAdminBtn.addEventListener('click', () => {
-    adminModal.classList.add('hidden');
-    selectedUserId = null;
-  });
+  $('closeAdminBtn').addEventListener('click', () => { adminModal.classList.add('hidden'); selectedNick = null; });
 
-  resetGameBtn.addEventListener('click', () => {
-    set(ref(db, 'wordle'), { phase: 'idle' });
-    push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: '⚠️ Админ сбросил игру.', ts: Date.now() });
+  $('resetGameBtn').addEventListener('click', () => {
+    set(wordleRef, { phase: 'idle' });
+    set(duelRef, { phase: 'idle' });
+    sysMsg('⚠️ Админ сбросил все игры.');
     adminModal.classList.add('hidden');
   });
 
   function setMute(nick, minutes) {
     if (!nick) return;
-    const until = minutes > 0 ? Date.now() + minutes * 60000 : 0;
-    set(ref(db, 'mutes/' + nick), until > 0 ? until : null);
-    if (minutes > 0) {
-      push(ref(db, 'chat'), { user: 'Система', color: '#ff6b6b', text: `🔨 ${nick} получил мут на ${minutes} мин.`, ts: Date.now() });
-    } else {
-      push(ref(db, 'chat'), { user: 'Система', color: '#7fe0a0', text: `✅ ${nick} размучен.`, ts: Date.now() });
-    }
+    const until = minutes > 0 ? now() + minutes * 60000 : null;
+    set(ref(db, 'mutes/' + keyOf(nick)), until);
+    if (minutes > 0) sysMsg(`🔨 ${nick} получил мут на ${minutes} мин.`);
+    else sysMsg(`✅ ${nick} размучен.`, '#7fe0a0');
     adminActions.style.display = 'none';
-    selectedUserId = null;
+    selectedNick = null;
     adminTargetName.textContent = 'Выбери игрока';
   }
+  $('mute1Btn').onclick = () => setMute(selectedNick, 1);
+  $('mute5Btn').onclick = () => setMute(selectedNick, 5);
+  $('mute10Btn').onclick = () => setMute(selectedNick, 10);
+  $('unmuteBtn').onclick = () => setMute(selectedNick, 0);
 
-  document.getElementById('mute1Btn').onclick = () => setMute(selectedUserId, 1);
-  document.getElementById('mute5Btn').onclick = () => setMute(selectedUserId, 5);
-  document.getElementById('mute10Btn').onclick = () => setMute(selectedUserId, 10);
-  document.getElementById('unmuteBtn').onclick = () => setMute(selectedUserId, 0);
-
-  // ===== ТАБЛИЦА ЛИДЕРОВ =====
+  // ===== ЛИДЕРБОРД =====
   onValue(ref(db, 'leaderboard'), (snap) => {
     const data = snap.val() || {};
-    const sorted = Object.entries(data).sort((a, b) => (b[1].wins || 0) - (a[1].wins || 0)).slice(0, 5);
-    
+    const sorted = Object.entries(data)
+      .map(([k, v]) => ({ nick: (v && v.nick) || k, wins: (v && v.wins) || 0 }))
+      .sort((a, b) => b.wins - a.wins).slice(0, 5);
     leaderboardList.innerHTML = '';
-    if (sorted.length === 0) {
+    if (!sorted.length) {
       leaderboardList.innerHTML = '<div style="color:#7f8fb0;font-size:13px;">Пока никто не выигрывал</div>';
       return;
     }
-    
-    sorted.forEach(([nick, info], idx) => {
+    sorted.forEach((p, idx) => {
       const el = document.createElement('div');
       el.className = 'leaderboard-item';
-      const rank = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + '.';
-      el.innerHTML = `<span><span class="leaderboard-rank">${rank}</span>${nick}</span><span class="leaderboard-wins">${info.wins || 0} 🏆</span>`;
+      const left = document.createElement('span');
+      const rank = document.createElement('span');
+      rank.className = 'leaderboard-rank';
+      rank.textContent = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + '.';
+      left.append(rank, document.createTextNode(p.nick)); // textContent — без XSS через ник
+      const wins = document.createElement('span');
+      wins.className = 'leaderboard-wins';
+      wins.textContent = p.wins + ' 🏆';
+      el.append(left, wins);
       leaderboardList.appendChild(el);
     });
   });
 
-  // ===== МИНИ-ИГРЫ МЕНЮ =====
-  miniGamesBtn.addEventListener('click', () => {
+  function addWin(nick) {
+    if (!nick || nick === 'draw') return;
+    runTransaction(ref(db, 'leaderboard/' + keyOf(nick)), (cur) => ({ nick, wins: ((cur && cur.wins) || 0) + 1 }));
+  }
+
+  // ===== МЕНЮ МИНИ-ИГР И ВЫЗОВЫ =====
+  const miniMenu = $('miniMenu'), pickerMenu = $('pickerMenu');
+  $('miniGamesBtn').addEventListener('click', () => {
+    if (!myNick) { openNickModal(false); return; }
     miniMenu.classList.add('show');
   });
-  
-  miniMenuClose.addEventListener('click', () => {
-    miniMenu.classList.remove('show');
-  });
-  
-  miniMenu.addEventListener('click', (e) => {
-    if (e.target === miniMenu) miniMenu.classList.remove('show');
-  });
+  $('miniMenuClose').addEventListener('click', () => miniMenu.classList.remove('show'));
+  miniMenu.addEventListener('click', (e) => { if (e.target === miniMenu) miniMenu.classList.remove('show'); });
+  $('pickerClose').addEventListener('click', () => pickerMenu.classList.remove('show'));
+  pickerMenu.addEventListener('click', (e) => { if (e.target === pickerMenu) pickerMenu.classList.remove('show'); });
 
-  pickWordle.addEventListener('click', () => {
-    miniMenu.classList.remove('show');
-    choiceModal.classList.add('show');
-  });
+  $('pickWordle').addEventListener('click', () => { miniMenu.classList.remove('show'); openPicker('wordle'); });
+  $('pickDuel').addEventListener('click', () => { miniMenu.classList.remove('show'); openPicker('duel'); });
 
-  choiceCancelBtn.addEventListener('click', () => {
-    choiceModal.classList.remove('show');
-  });
+  const isBusy = (s) => !!(s && s.phase === 'playing' && s.startedAt && now() - s.startedAt < 20 * 60000);
 
-  // ===== ВОРДЛИ =====
-  const wordleRef = ref(db, 'wordle');
-  let myWordleSecret = null;
-  let myWordleAttempts = 0;
-  let myWordleGuesses = [];
-  let isSoloWordle = false;
-  let wordleOpponentNick = null;
-
-  function generateSecret() {
-    const digits = [0,1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
-    return digits.slice(0, 5).join('');
-  }
-
-  playSoloBtn.addEventListener('click', () => {
-    choiceModal.classList.remove('show');
-    startSoloWordle();
-  });
-
-  function startSoloWordle() {
-    if (!myNick) { alert('Введи ник'); return; }
-    isSoloWordle = true;
-    myWordleSecret = generateSecret();
-    myWordleAttempts = 0;
-    myWordleGuesses = [];
-    wordleOpponentNick = null;
-    wordleStatus.textContent = '🎯 Соло игра';
-    
-    mainView.classList.add('hidden');
-    wordleView.classList.add('show');
-    wordleResult.style.display = 'none';
-    wordleGrid.style.display = 'flex';
-    wordleInput.style.display = 'block';
-    wordleSubmitBtn.style.display = 'block';
-    wordleInput.value = '';
-    
-    renderWordleGrid();
-  }
-
-  playFriendBtn.addEventListener('click', () => {
-    choiceModal.classList.remove('show');
-    startFriendWordle();
-  });
-
-  function startFriendWordle() {
-    if (!myNick) { alert('Введи ник'); return; }
-    
-    // Собираем онлайн-игроков
-    get(ref(db, 'online')).then(snap => {
-      const data = snap.val() || {};
-      const now = Date.now();
-      const players = Object.values(data)
-        .filter(u => u && (now - u.ts) < 15000 && u.nick !== myNick)
-        .map(u => u.nick);
-      
-      if (players.length === 0) {
-        alert('Никого нет онлайн. Играй соло!');
-        return;
-      }
-      
-      // Простой prompt для выбора
-      const target = prompt('Кому бросить вызов?\n\nОнлайн: ' + players.join(', '));
-      if (!target) return;
-      if (!players.includes(target)) {
-        alert('Такого игрока нет онлайн');
-        return;
-      }
-      
-      set(ref(db, 'challenges/' + target), {
-        from: myNick,
-        game: 'wordle',
-        ts: Date.now()
-      });
-      alert('Вызов отправлен ' + target + '! Ждём ответа...');
+  async function openPicker(game) {
+    $('pickerTitle').textContent = game === 'wordle' ? '🔢 Кого вызвать в Вордли?' : '⚔️ Кого вызвать на дуэль?';
+    const list = $('pickerList');
+    list.innerHTML = '';
+    const others = activeUsers().filter((u) => u.nick !== myNick);
+    if (!others.length) {
+      const d = document.createElement('div');
+      d.className = 'picker-empty';
+      d.textContent = 'Больше никого нет онлайн';
+      list.appendChild(d);
+    }
+    others.forEach((u) => {
+      const b = document.createElement('div');
+      b.className = 'mini-game-btn';
+      b.style.padding = '14px 18px';
+      const n = document.createElement('h3');
+      n.textContent = u.nick;
+      n.style.color = u.color || '#e9f0ff';
+      b.appendChild(n);
+      b.onclick = async () => {
+        pickerMenu.classList.remove('show');
+        const s = (await get(game === 'wordle' ? wordleRef : duelRef)).val();
+        if (isBusy(s)) { toast('Эта игра сейчас занята, подожди'); return; }
+        await set(ref(db, 'challenges/' + keyOf(u.nick)), { from: myNick, game, ts: now() });
+        toast(`Вызов отправлен: ${u.nick}`);
+      };
+      list.appendChild(b);
     });
+    pickerMenu.classList.add('show');
   }
 
-  // Слушаем входящие вызовы
-  function listenChallenges() {
-    if (!myNick) return;
-    onValue(ref(db, 'challenges/' + myNick), (snap) => {
-      const data = snap.val();
-      if (data && data.from && Date.now() - data.ts < 60000) {
-        incomingText.textContent = `⚔️ ${data.from} вызывает тебя в Число-Вордли!`;
-        incomingChallenge.classList.add('show');
-        incomingChallenge.dataset.from = data.from;
-      } else {
-        incomingChallenge.classList.remove('show');
-      }
-    });
-  }
-
-  if (myNick) listenChallenges();
-
-  acceptChallengeBtn.addEventListener('click', async () => {
+  $('acceptChallengeBtn').addEventListener('click', async () => {
     const from = incomingChallenge.dataset.from;
+    const game = incomingChallenge.dataset.game;
+    incomingChallenge.classList.remove('show');
+    clearTimeout(incomingTimer);
+    remove(ref(db, 'challenges/' + keyOf(myNick)));
     if (!from) return;
-    
-    incomingChallenge.classList.remove('show');
-    remove(ref(db, 'challenges/' + myNick));
-    
-    // Начинаем вордли с этим игроком
-    const secret1 = generateSecret();
-    const secret2 = generateSecret();
-    
-    set(wordleRef, {
-      phase: 'playing',
-      player1: from,
-      player2: myNick,
-      secret1: secret1,
-      secret2: secret2,
-      attempts1: 0,
-      attempts2: 0,
-      guesses1: [],
-      guesses2: [],
-      startedAt: Date.now(),
-      winner: null
-    });
-  });
-
-  declineChallengeBtn.addEventListener('click', () => {
-    const from = incomingChallenge.dataset.from;
-    if (from) {
-      remove(ref(db, 'challenges/' + myNick));
-    }
-    incomingChallenge.classList.remove('show');
-  });
-
-  // Слушаем вордли игру
-  onValue(wordleRef, (snap) => {
-    const data = snap.val();
-    
-    if (!data || data.phase !== 'playing') {
-      if (myWordleSecret && !isSoloWordle) {
-        // Игра закончилась, но мы в ней были
+    try {
+      if (game === 'wordle') {
+        if (isBusy((await get(wordleRef)).val())) { toast('Игра уже идёт, подожди'); return; }
+        await set(wordleRef, {
+          phase: 'playing', player1: from, player2: myNick, secret: generateSecret(),
+          attempts1: 0, attempts2: 0, startedAt: now()
+        });
+      } else {
+        if (isBusy((await get(duelRef)).val())) { toast('Дуэль уже идёт, подожди'); return; }
+        await set(duelRef, {
+          phase: 'playing', player1: from, player2: myNick, startedAt: now(),
+          round: 0, roundStart: now(), score1: 0, score2: 0, questions: makeQuestions()
+        });
       }
-      return;
-    }
-    
-    // Мы в игре?
-    if (data.player1 === myNick) {
-      myWordleSecret = data.secret1;
-      myWordleAttempts = data.attempts1 || 0;
-      myWordleGuesses = data.guesses1 || [];
-      wordleOpponentNick = data.player2;
-      isSoloWordle = false;
-    } else if (data.player2 === myNick) {
-      myWordleSecret = data.secret2;
-      myWordleAttempts = data.attempts2 || 0;
-      myWordleGuesses = data.guesses2 || [];
-      wordleOpponentNick = data.player1;
-      isSoloWordle = false;
-    } else {
-      return;
-    }
-    
-    mainView.classList.add('hidden');
-    wordleView.classList.add('show');
-    wordleStatus.textContent = `Игра с ${wordleOpponentNick}`;
-    wordleResult.style.display = 'none';
-    wordleGrid.style.display = 'flex';
-    wordleInput.style.display = 'block';
-    wordleSubmitBtn.style.display = 'block';
-    
-    renderWordleGrid();
-    
-    if (data.winner) {
-      showWordleResult(data.winner);
-    }
+    } catch (e) { toast('Не удалось начать игру: ' + e.message); }
   });
+
+  $('declineChallengeBtn').addEventListener('click', () => {
+    const from = incomingChallenge.dataset.from;
+    incomingChallenge.classList.remove('show');
+    clearTimeout(incomingTimer);
+    remove(ref(db, 'challenges/' + keyOf(myNick)));
+    if (from) set(ref(db, 'challenge_declines/' + keyOf(from)), { by: myNick, ts: now() });
+  });
+
+  function showView(name) {
+    mainView.classList.toggle('hidden', name !== 'main');
+    wordleView.classList.toggle('show', name === 'wordle');
+    duelView.classList.toggle('show', name === 'duel');
+  }
+
+  // Автозакрытие игры после результата + сброс узла в базе (только если это та же игра)
+  function makeAutoClose(dbRef, leave) {
+    let t = null;
+    return (state) => {
+      if (t) return;
+      t = setTimeout(async () => {
+        t = null;
+        leave(state.startedAt);
+        try {
+          const s = (await get(dbRef)).val();
+          if (s && s.startedAt === state.startedAt && s.phase !== 'idle') await set(dbRef, { phase: 'idle' });
+        } catch {}
+      }, 7000);
+    };
+  }
+
+  // ===== ЧИСЛО-ВОРДЛИ =====
+  const wordleRef = ref(db, 'wordle');
+  const wordleGrid = $('wordleGrid'), wordleInput = $('wordleInput'), wordleSubmitBtn = $('wordleSubmitBtn');
+  let wordleState = null, wordleDismissed = 0;
+  let myIdx = 0, myGuesses = [];
+
+  const generateSecret = () => shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0, 5).join('');
+
+  function checkWordleGuess(secret, guess) {
+    const status = new Array(5).fill(null);
+    const used = new Array(5).fill(false);
+    for (let i = 0; i < 5; i++) if (guess[i] === secret[i]) { status[i] = 'correct'; used[i] = true; }
+    for (let i = 0; i < 5; i++) {
+      if (status[i]) continue;
+      let found = false;
+      for (let j = 0; j < 5; j++) {
+        if (!used[j] && guess[i] === secret[j]) { status[i] = 'present'; used[j] = true; found = true; break; }
+      }
+      if (!found) status[i] = 'absent';
+    }
+    return status;
+  }
 
   function renderWordleGrid() {
     wordleGrid.innerHTML = '';
     for (let i = 0; i < 6; i++) {
       const row = document.createElement('div');
       row.className = 'wordle-row';
-      
       for (let j = 0; j < 5; j++) {
         const cell = document.createElement('div');
         cell.className = 'wordle-cell';
-        
-        if (myWordleGuesses[i] && myWordleGuesses[i].digits) {
-          const digit = myWordleGuesses[i].digits[j];
-          const status = myWordleGuesses[i].status[j];
-          cell.textContent = digit;
-          cell.classList.add(status);
-        }
-        
+        const g = myGuesses[i];
+        if (g) { cell.textContent = g.digits[j]; cell.classList.add(toArr(g.status)[j]); }
         row.appendChild(cell);
       }
       wordleGrid.appendChild(row);
     }
   }
 
-  function checkWordleGuess(secret, guess) {
-    const status = [];
-    const secretArr = secret.split('');
-    const guessArr = guess.split('');
-    const used = new Array(5).fill(false);
-    
-    for (let i = 0; i < 5; i++) {
-      if (guessArr[i] === secretArr[i]) {
-        status[i] = 'correct';
-        used[i] = true;
-      }
-    }
-    
-    for (let i = 0; i < 5; i++) {
-      if (status[i]) continue;
-      let found = false;
-      for (let j = 0; j < 5; j++) {
-        if (!used[j] && guessArr[i] === secretArr[j]) {
-          status[i] = 'present';
-          used[j] = true;
-          found = true;
-          break;
-        }
-      }
-      if (!found) status[i] = 'absent';
-    }
-    
-    return status;
-  }
-
-  wordleSubmitBtn.addEventListener('click', async () => {
-    if (!myWordleSecret) return;
-    if (myWordleAttempts >= 6) return;
-    
-    const guess = wordleInput.value.trim();
-    if (!/^\d{5}$/.test(guess)) {
-      alert('Введи ровно 5 цифр');
-      return;
-    }
-    
-    if (new Set(guess).size !== 5) {
-      alert('Цифры не должны повторяться');
-      return;
-    }
-    
-    const status = checkWordleGuess(myWordleSecret, guess);
-    const isWin = status.every(s => s === 'correct');
-    
-    myWordleGuesses.push({ digits: guess, status: status });
-    myWordleAttempts++;
+  const leaveWordle = (startedAt) => {
+    if (startedAt) wordleDismissed = startedAt;
+    wordleState = null; myGuesses = []; myIdx = 0;
     wordleInput.value = '';
-    
-    renderWordleGrid();
-    
-    if (isSoloWordle) {
-      if (isWin) {
-        wordleResult.style.display = 'block';
-        wordleResultTitle.textContent = '🏆 Победа!';
-        wordleResultText.textContent = 'Ты угадал!';
-        wordleSecretText.textContent = `Загадано: ${myWordleSecret}`;
-        wordleGrid.style.display = 'none';
-        wordleInput.style.display = 'none';
-        wordleSubmitBtn.style.display = 'none';
-      } else if (myWordleAttempts >= 6) {
-        wordleResult.style.display = 'block';
-        wordleResultTitle.textContent = '😔 Не угадал';
-        wordleResultText.textContent = 'Попытки кончились';
-        wordleSecretText.textContent = `Загадано: ${myWordleSecret}`;
-        wordleGrid.style.display = 'none';
-        wordleInput.style.display = 'none';
-        wordleSubmitBtn.style.display = 'none';
-      }
-    } else {
-      // Мультиплеер
-      const updateData = {};
-      if (wordleState_global?.player1 === myNick) {
-        updateData.attempts1 = myWordleAttempts;
-        updateData.guesses1 = myWordleGuesses;
-      } else {
-        updateData.attempts2 = myWordleAttempts;
-        updateData.guesses2 = myWordleGuesses;
-      }
-      
-      if (isWin) {
-        updateData.winner = myNick;
-      }
-      
-      await update(wordleRef, updateData);
-      
-      if (isWin) {
-        get(ref(db, 'leaderboard/' + myNick)).then(s => {
-          const cur = s.val()?.wins || 0;
-          set(ref(db, 'leaderboard/' + myNick), { wins: cur + 1 });
-        });
-      }
-    }
-  });
+    $('wordleResult').style.display = 'none';
+    if (wordleView.classList.contains('show')) showView('main');
+  };
+  const autoCloseWordle = makeAutoClose(wordleRef, leaveWordle);
 
-  let wordleState_global = null;
-  onValue(wordleRef, (snap) => {
-    wordleState_global = snap.val();
-  });
-
-  function showWordleResult(winner) {
-    wordleResult.style.display = 'block';
-    if (winner === myNick) {
-      wordleResultTitle.textContent = '🏆 Победа!';
-      wordleResultText.textContent = 'Ты разгадал первым!';
-    } else if (winner === 'draw') {
-      wordleResultTitle.textContent = '🤝 Ничья';
-      wordleResultText.textContent = 'Никто не угадал';
-    } else {
-      wordleResultTitle.textContent = '😔 Поражение';
-      wordleResultText.textContent = `${winner} разгадал первым`;
-    }
-    wordleSecretText.textContent = `Твоё число: ${myWordleSecret}`;
-    wordleGrid.style.display = 'none';
-    wordleInput.style.display = 'none';
-    wordleSubmitBtn.style.display = 'none';
+  function showWordleResult(d) {
+    $('wordleResult').style.display = 'block';
+    const w = d.winner;
+    if (w === myNick) { $('wordleResultTitle').textContent = '🏆 Победа!'; $('wordleResultText').textContent = 'Ты разгадал число первым!'; }
+    else if (w === 'draw') { $('wordleResultTitle').textContent = '🤝 Ничья'; $('wordleResultText').textContent = 'Никто не угадал за 6 попыток'; }
+    else { $('wordleResultTitle').textContent = '😔 Поражение'; $('wordleResultText').textContent = `${w} разгадал первым`; }
+    $('wordleSecretText').textContent = `Загаданное число: ${d.secret}`;
   }
 
-  wordleExitBtn.addEventListener('click', () => {
-    wordleView.classList.remove('show');
-    mainView.classList.remove('hidden');
-    wordleResult.style.display = 'none';
-    wordleGrid.style.display = 'flex';
-    wordleInput.style.display = 'block';
-    wordleSubmitBtn.style.display = 'block';
-    myWordleSecret = null;
-    myWordleAttempts = 0;
-    myWordleGuesses = [];
-    isSoloWordle = false;
+  onValue(wordleRef, (snap) => {
+    const d = snap.val();
+    wordleState = d;
+    if (!d || d.phase !== 'playing') {
+      if (wordleView.classList.contains('show')) leaveWordle(0);
+      return;
+    }
+    const idx = d.player1 === myNick ? 1 : d.player2 === myNick ? 2 : 0;
+    if (!idx || d.startedAt === wordleDismissed) return;
+    myIdx = idx;
+    myGuesses = toArr(d['guesses' + idx]);
+    const oppIdx = idx === 1 ? 2 : 1;
+
+    showView('wordle');
+    $('wordleOpponent').textContent = idx === 1 ? d.player2 : d.player1;
+    $('wordleOppProgress').textContent = `Соперник: попыток ${d['attempts' + oppIdx] || 0}/6`;
+    renderWordleGrid();
+
+    const over = !!d.winner || myGuesses.length >= 6;
+    wordleInput.disabled = wordleSubmitBtn.disabled = over;
+    if (d.winner) { showWordleResult(d); autoCloseWordle(d); }
+    else $('wordleResult').style.display = 'none';
   });
 
+  async function submitWordle() {
+    const s = wordleState;
+    if (!s || s.phase !== 'playing' || s.winner || !myIdx) return;
+    if (myGuesses.length >= 6) return;
+    const guess = wordleInput.value.trim();
+    if (!/^\d{5}$/.test(guess)) { toast('Введи ровно 5 цифр'); return; }
+    if (new Set(guess).size !== 5) { toast('Цифры не должны повторяться'); return; }
+
+    const status = checkWordleGuess(s.secret, guess);
+    const win = status.every((x) => x === 'correct');
+    const arr = [...myGuesses, { digits: guess, status }];
+    const idx = myIdx;
+    wordleInput.value = '';
+
+    try {
+      const res = await runTransaction(wordleRef, (cur) => {
+        if (!cur || cur.phase !== 'playing' || cur.winner || cur.startedAt !== s.startedAt) return; // отмена
+        cur['guesses' + idx] = arr;
+        cur['attempts' + idx] = arr.length;
+        if (win) cur.winner = myNick;
+        else if ((cur.attempts1 || 0) >= 6 && (cur.attempts2 || 0) >= 6) cur.winner = 'draw';
+        return cur;
+      });
+      if (res.committed && res.snapshot.val().winner === myNick) addWin(myNick);
+    } catch (e) { toast('Ошибка: ' + e.message); }
+  }
+  wordleSubmitBtn.addEventListener('click', submitWordle);
+  wordleInput.addEventListener('input', () => { wordleInput.value = wordleInput.value.replace(/\D/g, '').slice(0, 5); });
+  wordleInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') submitWordle(); });
+
+  $('wordleExitBtn').addEventListener('click', async () => {
+    const s = wordleState;
+    if (s && s.phase === 'playing' && !s.winner && myIdx) {
+      if (!confirm('Выйти из игры? Ты проиграешь.')) return;
+      const opp = myIdx === 1 ? s.player2 : s.player1;
+      await runTransaction(wordleRef, (cur) => {
+        if (!cur || cur.phase !== 'playing' || cur.winner || cur.startedAt !== s.startedAt) return;
+        cur.winner = opp;
+        return cur;
+      }).catch(() => {});
+    }
+    leaveWordle(s ? s.startedAt : 0);
+  });
+
+  // ===== ДУЭЛЬ =====
+  const duelRef = ref(db, 'duel');
+  const ROUNDS = 5, ROUND_MS = 15000;
+  let duelState = null, duelDismissed = 0, duelIdx = 0, duelLockedRound = -1, duelAdvanceKey = '', renderedKey = '';
+
+  function makeQuestions() {
+    const qs = [];
+    for (let k = 0; k < ROUNDS; k++) {
+      const t = rnd(0, 2);
+      let a, b, ans, q;
+      if (t === 0) { a = rnd(10, 99); b = rnd(10, 99); ans = a + b; q = `${a} + ${b}`; }
+      else if (t === 1) { a = rnd(30, 99); b = rnd(10, a - 1); ans = a - b; q = `${a} − ${b}`; }
+      else { a = rnd(3, 12); b = rnd(3, 12); ans = a * b; q = `${a} × ${b}`; }
+      const opts = new Set([ans]);
+      while (opts.size < 4) { const v = ans + rnd(1, 10) * (Math.random() < 0.5 ? -1 : 1); if (v > 0) opts.add(v); }
+      qs.push({ q, answer: ans, options: shuffle([...opts]) });
+    }
+    return qs;
+  }
+
+  const leaveDuel = (startedAt) => {
+    if (startedAt) duelDismissed = startedAt;
+    duelState = null; duelIdx = 0; renderedKey = '';
+    $('duelResult').style.display = 'none';
+    $('duelGame').style.display = 'block';
+    if (duelView.classList.contains('show')) showView('main');
+  };
+  const autoCloseDuel = makeAutoClose(duelRef, leaveDuel);
+
+  function renderDuel(d) {
+    $('duelScore').textContent = `${d.player1} ${d.score1 || 0} : ${d.score2 || 0} ${d.player2}`;
+    if (d.phase === 'done') {
+      $('duelGame').style.display = 'none';
+      $('duelResult').style.display = 'block';
+      $('duelWinner').textContent = d.winner === 'draw' ? '🤝 Ничья!' : (d.winner === myNick ? '🏆 Ты победил!' : `Победитель: ${d.winner}`);
+      return;
+    }
+    $('duelGame').style.display = 'block';
+    $('duelResult').style.display = 'none';
+    const qs = toArr(d.questions);
+    const q = qs[d.round];
+    if (!q) return;
+    const locked = duelLockedRound === d.round;
+    const key = [d.startedAt, d.round, d.roundWinner || '', locked].join('|');
+    if (key === renderedKey) return;
+    renderedKey = key;
+
+    $('duelQuestion').textContent = `${q.q} = ?`;
+    const box = $('duelOptions');
+    box.innerHTML = '';
+    toArr(q.options).forEach((opt) => {
+      const b = document.createElement('button');
+      b.className = 'duel-opt';
+      b.textContent = opt;
+      b.disabled = !!d.roundWinner || locked;
+      if (d.roundWinner && opt === q.answer) b.classList.add('right');
+      b.onclick = () => answerDuel(opt);
+      box.appendChild(b);
+    });
+    $('duelInfo').textContent = d.roundWinner
+      ? (d.roundWinner === myNick ? '✅ Ты ответил первым!' : `${d.roundWinner} ответил первым`)
+      : locked ? '❌ Неверно — ждём соперника' : `Раунд ${d.round + 1} из ${ROUNDS}`;
+  }
+
+  async function answerDuel(opt) {
+    const d = duelState;
+    if (!d || d.phase !== 'playing' || d.roundWinner || !duelIdx || duelLockedRound === d.round) return;
+    const q = toArr(d.questions)[d.round];
+    if (opt !== q.answer) { duelLockedRound = d.round; renderDuel(d); return; }
+    const round = d.round, idx = duelIdx;
+    await runTransaction(duelRef, (cur) => {
+      if (!cur || cur.phase !== 'playing' || cur.round !== round || cur.roundWinner || cur.startedAt !== d.startedAt) return;
+      cur.roundWinner = myNick;
+      cur['score' + idx] = (cur['score' + idx] || 0) + 1;
+      return cur;
+    }).catch((e) => toast('Ошибка: ' + e.message));
+  }
+
+  // переход к следующему раунду делает player1
+  function maybeAdvance(d) {
+    if (d.phase !== 'playing' || d.player1 !== myNick) return;
+    const expired = now() - d.roundStart >= ROUND_MS;
+    if (!d.roundWinner && !expired) return;
+    const key = d.startedAt + ':' + d.round;
+    if (duelAdvanceKey === key) return;
+    duelAdvanceKey = key;
+    setTimeout(async () => {
+      try {
+        const res = await runTransaction(duelRef, (cur) => {
+          if (!cur || cur.phase !== 'playing' || cur.round !== d.round || cur.startedAt !== d.startedAt) return;
+          if (cur.round >= ROUNDS - 1) {
+            cur.phase = 'done';
+            const a = cur.score1 || 0, b = cur.score2 || 0;
+            cur.winner = a > b ? cur.player1 : b > a ? cur.player2 : 'draw';
+          } else {
+            cur.round = cur.round + 1;
+            cur.roundStart = now();
+            cur.roundWinner = null;
+          }
+          return cur;
+        });
+        if (res.committed) { const v = res.snapshot.val(); if (v.phase === 'done') addWin(v.winner); }
+        else duelAdvanceKey = '';
+      } catch { duelAdvanceKey = ''; }
+    }, d.roundWinner ? 1200 : 200);
+  }
+
+  onValue(duelRef, (snap) => {
+    const d = snap.val();
+    duelState = d;
+    if (!d || (d.phase !== 'playing' && d.phase !== 'done')) {
+      if (duelView.classList.contains('show')) leaveDuel(0);
+      return;
+    }
+    const idx = d.player1 === myNick ? 1 : d.player2 === myNick ? 2 : 0;
+    if (!idx || d.startedAt === duelDismissed) return;
+    duelIdx = idx;
+    showView('duel');
+    renderDuel(d);
+    maybeAdvance(d);
+    if (d.phase === 'done') autoCloseDuel(d);
+  });
+
+  setInterval(() => {
+    const d = duelState;
+    if (!d || d.phase !== 'playing' || !duelIdx) { $('duelTimer').textContent = ''; return; }
+    const left = Math.max(0, Math.ceil((ROUND_MS - (now() - d.roundStart)) / 1000));
+    $('duelTimer').textContent = d.roundWinner ? '✓' : left;
+    maybeAdvance(d);
+  }, 300);
+
+  $('duelExitBtn').addEventListener('click', async () => {
+    const d = duelState;
+    if (d && d.phase === 'playing' && duelIdx) {
+      if (!confirm('Выйти из дуэли? Ты проиграешь.')) return;
+      const opp = duelIdx === 1 ? d.player2 : d.player1;
+      await runTransaction(duelRef, (cur) => {
+        if (!cur || cur.phase !== 'playing' || cur.startedAt !== d.startedAt) return;
+        cur.phase = 'done'; cur.winner = opp;
+        return cur;
+      }).then((r) => { if (r.committed) addWin(opp); }).catch(() => {});
+    }
+    leaveDuel(d ? d.startedAt : 0);
+  });
+
+  // ===== СТАРТ СЕССИИ =====
+  function startSession() {
+    updateMyProfileUI();
+    attachUserListeners();
+    setupOnline();
+  }
+
+  if (myNick) {
+    set(ref(db, 'users/' + myId), { nick: myNick }).catch(() => {});
+    startSession();
+  } else {
+    openNickModal(false);
+  }
 </script>
 </body>
 </html>
