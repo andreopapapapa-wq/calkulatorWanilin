@@ -346,7 +346,7 @@
   }
   updateMyProfileUI();
 
-  // ===== КАЛЬКУЛЯТОР =====
+  // ===== КАЛЬКУЛЯТОР (СЧИТАЕТ ТОЛЬКО ПО "=") =====
   let currentExpression = '';
   let currentResult = '0';
   let isError = false;
@@ -374,14 +374,8 @@
 
   function safeEval(expr) {
     if (!expr) return '0';
-    let open = 0;
-    for (let ch of expr) {
-      if (ch === '(') open++;
-      if (ch === ')') open--;
-      if (open < 0) return 'Ошибка';
-    }
-    if (open !== 0) return 'Ошибка';
-
+    
+    // Подготовка: заменяем символы
     let clean = expr
       .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
       .replace(/π/g, '(' + Math.PI + ')')
@@ -392,22 +386,19 @@
       .replace(/log\(/g, 'Math.log10(')
       .replace(/\^/g, '**');
 
+    // Автоматически закрываем незакрытые скобки
+    let open = 0;
+    for (let ch of clean) {
+      if (ch === '(') open++;
+      if (ch === ')') open--;
+    }
+    while (open > 0) { clean += ')'; open--; }
+
     try {
       const r = Function('"use strict"; return (' + clean + ')')();
       if (typeof r !== 'number' || !isFinite(r)) return 'Ошибка';
       return String(parseFloat(r.toFixed(10)));
     } catch { return 'Ошибка'; }
-  }
-
-  // Вспомогательная: заканчивается ли выражение на незавершенный оператор/скобку
-  function endsWithIncomplete(expr) {
-    if (!expr) return true;
-    const last = expr.slice(-1);
-    const incomplete = ['+', '-', '*', '/', '×', '÷', '−', '^', '('];
-    if (incomplete.includes(last)) return true;
-    // заканчивается на функцию типа sin(
-    if (/(sin|cos|log|√)\($/.test(expr)) return true;
-    return false;
   }
 
   function handleCalcKey(key) {
@@ -424,19 +415,12 @@
 
     if (key === '←') {
       expr = expr.slice(0, -1);
-      const newRes = endsWithIncomplete(expr) ? currentResult : (expr ? safeEval(expr) : '0');
-      const isErr = newRes === 'Ошибка';
-      updateCalculator(expr, newRes, isErr, false);
+      updateCalculator(expr, res, false, false); // результат не трогаем
       return;
     }
 
     if (key === '=') {
-      // Принудительно закрываем скобки, если не хватает
-      let open = 0;
-      for (let ch of expr) { if (ch === '(') open++; if (ch === ')') open--; }
-      let toEval = expr;
-      while (open > 0) { toEval += ')'; open--; }
-      const finalRes = safeEval(toEval);
+      const finalRes = safeEval(expr);
       const isErr = finalRes === 'Ошибка';
       updateCalculator(expr, finalRes, isErr, true);
       return;
@@ -458,10 +442,8 @@
       expr += key;
     }
 
-    // НЕ пересчитываем, если выражение не завершено
-    const newRes = endsWithIncomplete(expr) ? res : safeEval(expr);
-    const isErr = newRes === 'Ошибка';
-    updateCalculator(expr, newRes, isErr, false);
+    // НЕ ВЫЧИСЛЯЕМ НА ЛЕТУ! Результат меняется только после "=".
+    updateCalculator(expr, res, false, false);
   }
 
   document.querySelectorAll('.calc-btn').forEach(btn => {
@@ -476,13 +458,11 @@
     fxToggle.classList.toggle('active');
   });
 
-  // ===== ЧАТ (скрытый) =====
+  // ===== ЧАТ =====
   chatToggleBtn.addEventListener('click', () => {
     chatPanel.classList.toggle('show');
     chatToggleBtn.classList.toggle('active');
-    if (chatPanel.classList.contains('show')) {
-      chatInput.focus();
-    }
+    if (chatPanel.classList.contains('show')) chatInput.focus();
   });
 
   const chatRef = ref(db, 'chat');
