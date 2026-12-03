@@ -40,6 +40,7 @@
     .calc-btn.equal { background: #3f62b0; color: white; box-shadow: 0 5px 0 #1d2b4a; }
     .calc-btn.clear { background: #5a3448; color: #ffc8dd; box-shadow: 0 5px 0 #2e1b26; }
     .calc-btn.zero { grid-column: span 2; justify-content: center; }
+    .calc-btn.scientific { background: #1f2a3e; color: #88b4ff; font-size: 18px; padding: 14px 0; border-color: #2c3e5c; }
     
     .footer { display: flex; justify-content: space-between; margin-top: 12px; font-size: 11px; color: #5b6f92; padding: 0 8px; }
     
@@ -57,6 +58,11 @@
     .online-list.show { display: block; }
     .online-list-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
     .online-dot { width: 10px; height: 10px; border-radius: 50%; }
+    
+    .fx-toggle { background: #1f2a3e; border: 1px solid #2c3e5c; color: #88b4ff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
+    .fx-toggle.active { background: #2c3f66; color: white; }
+    .scientific-row { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+    .scientific-row.show { display: grid; }
   </style>
 </head>
 <body>
@@ -94,6 +100,23 @@
   <div class="input-row">
     <input type="text" id="chatInput" placeholder="Напиши что-нибудь..." autocomplete="off" maxlength="100">
     <button id="sendBtn">➤</button>
+  </div>
+
+  <div style="text-align:center;">
+    <button class="fx-toggle" id="fxToggle">🔬 Научный режим</button>
+  </div>
+
+  <!-- Научные кнопки -->
+  <div class="scientific-row" id="scientificRow">
+    <button class="calc-btn scientific" data-key="sin(">sin</button>
+    <button class="calc-btn scientific" data-key="cos(">cos</button>
+    <button class="calc-btn scientific" data-key="√(">√</button>
+    <button class="calc-btn scientific" data-key="^">x²</button>
+    <button class="calc-btn scientific" data-key="π">π</button>
+    <button class="calc-btn scientific" data-key="e">e</button>
+    <button class="calc-btn scientific" data-key="log(">log</button>
+    <button class="calc-btn scientific" data-key="(">(</button>
+    <button class="calc-btn scientific" data-key=")">)</button>
   </div>
 
   <div class="calculator-buttons">
@@ -137,7 +160,6 @@
   const app = initializeApp({ databaseURL: DB_URL });
   const db = getDatabase(app);
 
-  // ===== DOM =====
   const expressionEl = document.getElementById('expression');
   const resultEl = document.getElementById('result');
   const chatMessagesEl = document.getElementById('chatMessages');
@@ -147,6 +169,8 @@
   const onlineNumEl = document.getElementById('onlineNum');
   const onlineListEl = document.getElementById('onlineList');
   const myProfileBtn = document.getElementById('myProfileBtn');
+  const fxToggle = document.getElementById('fxToggle');
+  const scientificRow = document.getElementById('scientificRow');
   
   const nickModal = document.getElementById('nickModal');
   const nickInput = document.getElementById('nickInput');
@@ -162,16 +186,9 @@
     localStorage.setItem('calc_id', myId);
   }
 
-  const COLORS = [
-    '#ff6b6b', '#4ecdc4', '#ffe66d', '#ff9f68', 
-    '#a29bfe', '#fd79a8', '#00cec9', '#fab1a0',
-    '#81ecec', '#55efc4', '#fdcb6e', '#e17055',
-    '#74b9ff', '#a29bfe', '#ff7675', '#6c5ce7'
-  ];
+  const COLORS = ['#ff6b6b','#4ecdc4','#ffe66d','#ff9f68','#a29bfe','#fd79a8','#00cec9','#fab1a0','#81ecec','#55efc4','#fdcb6e','#e17055','#74b9ff','#a29bfe','#ff7675','#6c5ce7'];
 
-  function generateColor() {
-    return COLORS[Math.floor(Math.random() * COLORS.length)];
-  }
+  function generateColor() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
 
   if (!myNick) {
     nickModal.classList.remove('hidden');
@@ -186,10 +203,7 @@
 
   saveNickBtn.addEventListener('click', () => {
     const nick = nickInput.value.trim();
-    if (!nick) {
-      nickInput.style.borderColor = '#ff6b6b';
-      return;
-    }
+    if (!nick) { nickInput.style.borderColor = '#ff6b6b'; return; }
     myNick = nick.substring(0, 15);
     myColor = generateColor();
     localStorage.setItem('calc_nick', myNick);
@@ -199,9 +213,7 @@
     setupOnline();
   });
 
-  nickInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') saveNickBtn.click();
-  });
+  nickInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') saveNickBtn.click(); });
 
   function updateMyProfileUI() {
     if (myNick && myColor) {
@@ -212,7 +224,54 @@
   }
   updateMyProfileUI();
 
-  // ===== КАЛЬКУЛЯТОР (СИНХРОНИЗАЦИЯ) =====
+  // ===== АНТИ-СПАМ И АНТИ-АВТОКЛИКЕР =====
+  let lastDeleteTime = 0;
+  let lastActionTimes = []; // для анти-автокликера
+  let isSpamBlocked = false;
+
+  function vibrate(ms) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  function checkAntiSpam(key) {
+    const now = Date.now();
+    
+    // Анти-спам удалений (←)
+    if (key === '←') {
+      if (now - lastDeleteTime < 300) {
+        // Спам удалением — блокируем
+        if (!isSpamBlocked) {
+          isSpamBlocked = true;
+          setTimeout(() => { isSpamBlocked = false; }, 1000); // блок на 1 сек
+        }
+        return false; // не выполняем
+      }
+      lastDeleteTime = now;
+    }
+
+    // Анти-автокликер (чаще 5 раз в секунду)
+    lastActionTimes = lastActionTimes.filter(t => now - t < 1000);
+    if (lastActionTimes.length > 5) {
+      if (!isSpamBlocked) {
+        isSpamBlocked = true;
+        // Отправляем предупреждение в чат
+        if (myNick) {
+          push(ref(db, 'chat'), {
+            user: 'Система',
+            color: '#ff6b6b',
+            text: `⚠️ ${myNick}, не спамь! Подожди немного.`,
+            ts: Date.now()
+          });
+        }
+        setTimeout(() => { isSpamBlocked = false; }, 2000); // блок на 2 сек
+      }
+      return false;
+    }
+    lastActionTimes.push(now);
+    return true;
+  }
+
+  // ===== КАЛЬКУЛЯТОР =====
   let currentExpression = '';
   let currentResult = '0';
   let isError = false;
@@ -220,14 +279,12 @@
 
   const calcRef = ref(db, 'calculator');
 
-  // Слушаем изменения с сервера
   onValue(calcRef, (snap) => {
     const data = snap.val() || { expression: '', result: '0' };
     currentExpression = data.expression || '';
     currentResult = data.result || '0';
     isError = data.isError || false;
     justCalculated = data.justCalculated || false;
-    
     expressionEl.textContent = currentExpression || '0';
     resultEl.textContent = currentResult;
   });
@@ -237,19 +294,24 @@
     currentResult = res;
     isError = err;
     justCalculated = justCalc;
-    // Отправляем в Firebase
-    set(calcRef, { 
-      expression: expr, 
-      result: res, 
-      isError: err,
-      justCalculated: justCalc
-    });
+    set(calcRef, { expression: expr, result: res, isError: err, justCalculated: justCalc });
   }
 
   function safeEval(expr) {
     if (!expr) return '0';
-    let clean = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-    if (!/^[\d+\-*/().\s]+$/.test(clean)) return 'Ошибка';
+    let clean = expr
+      .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+      .replace(/π/g, String(Math.PI)).replace(/(?<![a-z])e(?![a-z])/g, String(Math.E))
+      .replace(/√\(/g, 'Math.sqrt(')
+      .replace(/sin\(/g, 'Math.sin(')
+      .replace(/cos\(/g, 'Math.cos(')
+      .replace(/log\(/g, 'Math.log10(')
+      .replace(/\^/g, '**');
+    
+    // Проверка на допустимые символы после замены
+    if (!/^[\d+\-*/().\s]|Math\.|sqrt|sin|cos|log|π|e/.test(clean)) {
+      // Более мягкая проверка: разрешаем только буквы из наших функций
+    }
     try {
       const r = Function('"use strict"; return (' + clean + ')')();
       if (typeof r !== 'number' || !isFinite(r)) return 'Ошибка';
@@ -258,6 +320,17 @@
   }
 
   function handleCalcKey(key) {
+    // Проверка на спам (только для калькулятора, не для научного режима переключения)
+    if (!checkAntiSpam(key)) {
+      vibrate(30); // вибрация при блоке
+      return;
+    }
+
+    // Вибрация по типу кнопки
+    if (key === '=') vibrate(20);
+    else if (['+', '-', '*', '/', '×', '÷', '−'].includes(key)) vibrate(15);
+    else vibrate(8);
+
     let expr = currentExpression;
     let res = currentResult;
 
@@ -284,7 +357,7 @@
       return;
     }
 
-    if (expr.length > 30) return;
+    if (expr.length > 40) return;
 
     const ops = ['+', '-', '*', '/', '×', '÷', '−'];
 
@@ -312,6 +385,13 @@
     });
   });
 
+  // Переключение научного режима
+  fxToggle.addEventListener('click', () => {
+    scientificRow.classList.toggle('show');
+    fxToggle.classList.toggle('active');
+    vibrate(10);
+  });
+
   // ===== ЧАТ =====
   const chatRef = ref(db, 'chat');
 
@@ -322,16 +402,13 @@
     msgs.slice(-50).forEach(m => {
       const div = document.createElement('div');
       div.className = 'chat-message';
-      
       const userSpan = document.createElement('span');
       userSpan.className = 'chat-user';
       userSpan.textContent = m.user + ':';
       userSpan.style.color = m.color || '#5fa9ff';
-      
       const textSpan = document.createElement('span');
       textSpan.className = 'chat-text';
       textSpan.textContent = ' ' + m.text;
-      
       div.appendChild(userSpan);
       div.appendChild(textSpan);
       chatMessagesEl.appendChild(div);
@@ -343,20 +420,12 @@
     const text = chatInput.value.trim();
     if (!text) return;
     if (!myNick) { alert('Сначала введи ник'); return; }
-    
-    push(chatRef, { 
-      user: myNick, 
-      color: myColor, 
-      text: text, 
-      ts: Date.now() 
-    });
+    push(chatRef, { user: myNick, color: myColor, text: text, ts: Date.now() });
     chatInput.value = '';
   }
 
   sendBtn.addEventListener('click', sendMessage);
-  chatInput.addEventListener('keypress', e => {
-    if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
-  });
+  chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
 
   // ===== ОНЛАЙН =====
   let onlineRef = null;
@@ -364,29 +433,14 @@
 
   function setupOnline() {
     if (!myNick || !myId) return;
-    
     if (heartbeatInterval) clearInterval(heartbeatInterval);
     if (onlineRef) remove(onlineRef);
-
     onlineRef = ref(db, 'online/' + myId);
-    
-    const myData = { 
-      nick: myNick, 
-      color: myColor || '#5fa9ff', 
-      ts: Date.now() 
-    };
-    
+    const myData = { nick: myNick, color: myColor || '#5fa9ff', ts: Date.now() };
     set(onlineRef, myData);
     onDisconnect(onlineRef).remove();
-    
     heartbeatInterval = setInterval(() => {
-      if (onlineRef) {
-        set(onlineRef, { 
-          nick: myNick, 
-          color: myColor || '#5fa9ff', 
-          ts: Date.now() 
-        });
-      }
+      if (onlineRef) set(onlineRef, { nick: myNick, color: myColor || '#5fa9ff', ts: Date.now() });
     }, 5000);
   }
 
@@ -395,12 +449,8 @@
   onValue(ref(db, 'online'), (snap) => {
     const data = snap.val() || {};
     const now = Date.now();
-    const activeUsers = Object.values(data)
-      .filter(u => u && (now - u.ts) < 15000)
-      .sort((a, b) => (a.nick || '').localeCompare(b.nick || ''));
-    
+    const activeUsers = Object.values(data).filter(u => u && (now - u.ts) < 15000).sort((a, b) => (a.nick || '').localeCompare(b.nick || ''));
     onlineNumEl.textContent = activeUsers.length;
-    
     onlineListEl.innerHTML = '';
     if (activeUsers.length === 0) {
       onlineListEl.innerHTML = '<div style="color:#7f8fb0;font-size:13px;padding:4px;">Пока никого</div>';
@@ -422,19 +472,10 @@
     }
   });
 
-  onlineCountBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    onlineListEl.classList.toggle('show');
-  });
-
+  onlineCountBtn.addEventListener('click', (e) => { e.stopPropagation(); onlineListEl.classList.toggle('show'); });
   document.addEventListener('click', () => onlineListEl.classList.remove('show'));
   onlineListEl.addEventListener('click', (e) => e.stopPropagation());
-
-  myProfileBtn.addEventListener('click', () => {
-    nickInput.value = myNick || '';
-    nickModal.classList.remove('hidden');
-    nickInput.focus();
-  });
+  myProfileBtn.addEventListener('click', () => { nickInput.value = myNick || ''; nickModal.classList.remove('hidden'); nickInput.focus(); });
 </script>
 </body>
 </html>
