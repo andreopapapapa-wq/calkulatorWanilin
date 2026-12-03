@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Общий калькулятор 💬</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #0b0f1a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
+    .app { width: 100%; max-width: 480px; background: #1e2434; border-radius: 40px; padding: 18px 16px 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.08); border: 1px solid #2f3a52; }
+    .status { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 12px; color: #a0b3d9; font-size: 14px; font-weight: 500; letter-spacing: 0.3px; }
+    .status span { background: #2c3549; padding: 6px 14px; border-radius: 40px; box-shadow: inset 0 1px 3px #00000033; }
+    .display-container { background: #0f131f; border-radius: 28px; padding: 24px 20px; margin-bottom: 16px; border: 1px solid #303a4e; box-shadow: inset 0 4px 10px #00000066, 0 1px 0 #3a4560; }
+    .expression { color: #b7c9e8; font-size: 20px; min-height: 30px; text-align: right; word-break: break-all; opacity: 0.9; font-weight: 400; letter-spacing: 0.5px; }
+    .result { color: #f0f4ff; font-size: 48px; font-weight: 700; text-align: right; line-height: 1.2; word-break: break-all; min-height: 65px; margin-top: 6px; text-shadow: 0 2px 10px #5f7fff33; }
+    .chat-area { background: #121825; border-radius: 24px; padding: 8px 12px; margin-bottom: 16px; border: 1px solid #2d3548; height: 110px; display: flex; flex-direction: column; }
+    .chat-header { display: flex; justify-content: space-between; font-size: 12px; color: #7f8fb0; padding: 2px 4px 6px; border-bottom: 1px solid #273044; margin-bottom: 4px; }
+    .chat-messages { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3d4a62 #1a212f; font-size: 14px; color: #cfdbf5; line-height: 1.4; padding-right: 4px; }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: #3d4a62; border-radius: 8px; }
+    .chat-message { display: flex; gap: 6px; padding: 2px 0; word-break: break-word; }
+    .chat-user { color: #5fa9ff; font-weight: 600; white-space: nowrap; }
+    .chat-text { color: #b9c8e6; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .input-row input { flex: 1; background: #0d121e; border: 1px solid #334059; border-radius: 30px; padding: 14px 18px; font-size: 16px; color: #eef4ff; outline: none; min-width: 0; transition: 0.15s; user-select: text; -webkit-user-select: text; }
+    .input-row input:focus { border-color: #5f7fff; background: #0a0f18; }
+    .input-row button { background: #3c4c6e; border: none; border-radius: 30px; color: white; font-weight: 600; padding: 0 24px; font-size: 16px; cursor: pointer; transition: 0.1s; box-shadow: 0 4px 0 #1a2233; letter-spacing: 0.3px; }
+    .input-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a2233; }
+    .calculator-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .calc-btn { background: #252e41; border: none; border-radius: 24px; padding: 16px 0; font-size: 24px; font-weight: 600; color: #e9f0ff; cursor: pointer; box-shadow: 0 5px 0 #111722; transition: 0.06s linear; display: flex; align-items: center; justify-content: center; user-select: none; border: 1px solid #334059; }
+    .calc-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #111722; }
+    .calc-btn.operator { background: #2c3f66; color: #c9dcff; }
+    .calc-btn.equal { background: #3f62b0; color: white; box-shadow: 0 5px 0 #1d2b4a; }
+    .calc-btn.clear { background: #5a3448; color: #ffc8dd; box-shadow: 0 5px 0 #2e1b26; }
+    .calc-btn.zero { grid-column: span 2; justify-content: center; }
+    .footer { display: flex; justify-content: space-between; margin-top: 12px; font-size: 11px; color: #5b6f92; padding: 0 8px; }
+    .online-badge { background: #1e3a2e; color: #7fe0a0; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="status">
+    <span>🧮 Калькулятор</span>
+    <span class="online-badge" id="onlineCount">👥 1</span>
+  </div>
+
+  <div class="display-container">
+    <div class="expression" id="expression">0</div>
+    <div class="result" id="result">0</div>
+  </div>
+
+  <div class="chat-area">
+    <div class="chat-header">
+      <span>💬 Общий чат</span>
+      <span>все пишут сюда</span>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-message"><span class="chat-user">Система:</span> <span class="chat-text">Добро пожаловать!</span></div>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input type="text" id="chatInput" placeholder="Напиши что-нибудь..." autocomplete="off">
+    <button id="sendBtn">➤</button>
+  </div>
+
+  <div class="calculator-buttons">
+    <button class="calc-btn clear" data-key="C">C</button>
+    <button class="calc-btn clear" data-key="CE">CE</button>
+    <button class="calc-btn operator" data-key="←">←</button>
+    <button class="calc-btn operator" data-key="/">÷</button>
+
+    <button class="calc-btn" data-key="7">7</button>
+    <button class="calc-btn" data-key="8">8</button>
+    <button class="calc-btn" data-key="9">9</button>
+    <button class="calc-btn operator" data-key="*">×</button>
+
+    <button class="calc-btn" data-key="4">4</button>
+    <button class="calc-btn" data-key="5">5</button>
+    <button class="calc-btn" data-key="6">6</button>
+    <button class="calc-btn operator" data-key="-">−</button>
+
+    <button class="calc-btn" data-key="1">1</button>
+    <button class="calc-btn" data-key="2">2</button>
+    <button class="calc-btn" data-key="3">3</button>
+    <button class="calc-btn operator" data-key="+">+</button>
+
+    <button class="calc-btn zero" data-key="0">0</button>
+    <button class="calc-btn" data-key=".">.</button>
+    <button class="calc-btn equal" data-key="=">=</button>
+  </div>
+  <div class="footer">
+    <span>🌐 общий сервер</span>
+    <span>⚡ всё синхронно</span>
+  </div>
+</div>
+
+<script type="module">
+  // ====== ВАШ URL ======
+  const DB_URL = 'https://callcelariejs-default-rtdb.firebaseio.com';
+
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import { getDatabase, ref, onValue, set, push, remove, onDisconnect }
+    from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+  const app = initializeApp({ databaseURL: DB_URL });
+  const db = getDatabase(app);
+
+  // ===== DOM =====
+  const expressionEl = document.getElementById('expression');
+  const resultEl = document.getElementById('result');
+  const chatMessagesEl = document.getElementById('chatMessages');
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const onlineCountEl = document.getElementById('onlineCount');
+
+  // ===== КАЛЬКУЛЯТОР =====
+  let currentExpression = '';
+  let currentResult = '0';
+  let justCalculated = false; // Флаг: только что нажали "="
+
+  const calcRef = ref(db, 'calculator');
+
+  onValue(calcRef, (snap) => {
+    const data = snap.val() || { expression: '', result: '0' };
+    currentExpression = data.expression || '';
+    currentResult = data.result || '0';
+    expressionEl.textContent = currentExpression || '0';
+    resultEl.textContent = currentResult;
+  });
+
+  function updateCalculator(expr, res, isResult = false) {
+    justCalculated = isResult;
+    set(calcRef, { expression: expr, result: res });
+  }
+
+  function safeEval(expr) {
+    if (!expr) return '0';
+    let clean = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    if (!/^[\d+\-*/().\s]+$/.test(clean)) return 'Ошибка';
+    try {
+      const r = Function('"use strict"; return (' + clean + ')')();
+      if (typeof r !== 'number' || !isFinite(r)) return 'Ошибка';
+      return String(parseFloat(r.toFixed(10)));
+    } catch { return 'Ошибка'; }
+  }
+
+  function handleCalcKey(key) {
+    let expr = currentExpression, res = currentResult;
+    
+    // Если нажали цифру или точку после вычисления — начинаем новое выражение
+    if (justCalculated && /[\d.]/.test(key)) {
+      expr = '';
+      res = '0';
+      justCalculated = false;
+    }
+    // Если нажали оператор после вычисления — продолжаем с результата
+    if (justCalculated && ['+', '-', '*', '/', '×', '÷', '−'].includes(key)) {
+      expr = currentResult;
+      justCalculated = false;
+    }
+
+    if (key === 'C' || key === 'CE') { updateCalculator('', '0', false); return; }
+    
+    if (key === '←') {
+      expr = expr.slice(0, -1);
+      updateCalculator(expr, expr ? safeEval(expr) : '0', false);
+      return;
+    }
+    
+    if (key === '=') { 
+      const finalRes = safeEval(expr);
+      updateCalculator(expr, finalRes, true); 
+      return; 
+    }
+    
+    if (expr.length > 30) return;
+    
+    const ops = ['+', '-', '*', '/', '×', '÷', '−'];
+    
+    // Запрет нескольких операторов подряд
+    if (ops.includes(key) && ops.includes(expr.slice(-1))) {
+      expr = expr.slice(0, -1) + key;
+    } else if (key === '.' && expr.includes('.')) {
+      // Запрет двух точек в одном числе (простая проверка)
+      const parts = expr.split(/[\+\-\*\/×÷−]/);
+      const lastPart = parts[parts.length - 1];
+      if (lastPart.includes('.')) return; // точка уже есть
+      expr += key;
+    } else {
+      expr += key;
+    }
+
+    const newRes = ops.includes(expr.slice(-1)) ? res : safeEval(expr);
+    updateCalculator(expr, newRes, false);
+  }
+
+  document.querySelectorAll('.calc-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      handleCalcKey(btn.getAttribute('data-key'));
+    });
+  });
+
+  // ===== ЧАТ =====
+  const chatRef = ref(db, 'chat');
+
+  onValue(chatRef, (snap) => {
+    const data = snap.val() || {};
+    const msgs = Object.values(data).sort((a,b) => a.ts - b.ts);
+    chatMessagesEl.innerHTML = '';
+    msgs.slice(-50).forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'chat-message';
+      // Безопасный HTML
+      const userSpan = document.createElement('span');
+      userSpan.className = 'chat-user';
+      userSpan.textContent = m.user + ':';
+      const textSpan = document.createElement('span');
+      textSpan.className = 'chat-text';
+      textSpan.textContent = ' ' + m.text;
+      div.appendChild(userSpan);
+      div.appendChild(textSpan);
+      chatMessagesEl.appendChild(div);
+    });
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+  });
+
+  let userName = localStorage.getItem('calc_username');
+  if (!userName) {
+    userName = 'Гость' + Math.floor(Math.random() * 999);
+    localStorage.setItem('calc_username', userName);
+  }
+
+  function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+    push(chatRef, { user: userName, text, ts: Date.now() });
+    chatInput.value = '';
+  }
+  sendBtn.addEventListener('click', sendMessage);
+  chatInput.addEventListener('keypress', e => {
+    if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
+  });
+
+  // ===== ОНЛАЙН-СЧЁТЧИК (С ИСПОЛЬЗОВАНИЕМ ON-DISCONNECT) =====
+  const onlineRef = ref(db, 'online/' + userName);
+  
+  // 1. Пингуем, что мы тут
+  set(onlineRef, Date.now());
+  
+  // 2. Если браузер закрылся — удаляем себя из базы
+  onDisconnect(onlineRef).remove();
+  
+  // 3. Периодически обновляем метку времени, чтобы не уснуть
+  setInterval(() => {
+    set(onlineRef, Date.now());
+  }, 10000);
+
+  // 4. Слушаем изменения и считаем активных (у кого метка не старше 30 секунд)
+  onValue(ref(db, 'online'), (snap) => {
+    const data = snap.val() || {};
+    const now = Date.now();
+    const active = Object.values(data).filter(t => now - t < 30000).length;
+    onlineCountEl.textContent = `👥 ${active}`;
+  });
+</script>
+</body>
+</html>
